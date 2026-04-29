@@ -1,48 +1,57 @@
+require('dotenv').config();
 const express = require("express");
 const morgan = require("morgan");
-const { engine } = require("express-handlebars");
 const cors = require("cors");
 const path = require("path");
-var cookieParser = require("cookie-parser");
+const cookieParser = require("cookie-parser");
 const rateLimit = require("express-rate-limit");
+
 const app = express();
-const port = 3000;
+const port = process.env.PORT || 3000;
+
+// CORS - chỉ cho phép origin cụ thể
 app.use(
   cors({
-    methods: ["get", "post", "put", "DELETE", "PATCH"],
+    origin: process.env.CORS_ORIGIN || "http://localhost:5500",
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
     credentials: true,
   })
 );
+
+// Kết nối DB
 const db = require("./src/config/database");
-// HTTP logger
-app.use(morgan("dev"));
-app.use(morgan("combined"));
-app.use(
-  express.urlencoded({
-    extended: true,
-  })
-);
+
+// HTTP logger - chỉ dùng 1 format
+app.use(morgan(process.env.NODE_ENV === "production" ? "combined" : "dev"));
+
+// Rate limiting - 300 req / 15 phút / IP
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 100000,
+  limit: 300,
   standardHeaders: "draft-7",
   legacyHeaders: false,
+  message: { check: false, msg: "Quá nhiều yêu cầu, vui lòng thử lại sau" },
 });
-
 app.use(limiter);
+
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, "public")));
+
+// Routes
 const route = require("./routes");
-const logRequestTime = require("./src/middleware/logRequestTime");
-const logRequestMethod = require("./src/middleware/logRequestMethod");
-app.use(logRequestTime);
-app.use(logRequestMethod);
-//Route init
 route(app);
 
-// Start the server
-app.listen(port, () => {
-  console.log(`App listening on port ${port}`);
+// Global error handler
+app.use((err, req, res, next) => {
+  console.error("Unhandled error:", err);
+  res.status(500).json({ check: false, msg: "Lỗi máy chủ" });
 });
+
+// Start server
+app.listen(port, () => {
+  console.log(`App listening on port ${port} [${process.env.NODE_ENV || "development"}]`);
+});
+
 module.exports = app;

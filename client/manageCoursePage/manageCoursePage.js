@@ -1,40 +1,3 @@
-// var courseData = [
-//   {
-//     course: "IELTS",
-//     fee: 5000000,
-//     salary: 4000000,
-//     description: "Hello",
-//     time: 2,
-//   },
-//   {
-//     course: "TOEFL",
-//     fee: 4500000,
-//     salary: 3800000,
-//     description: "Hi",
-//     time: 1.5,
-//   },
-//   {
-//     course: "GRE",
-//     fee: 5500000,
-//     salary: 4200000,
-//     description: "Hola",
-//     time: 2.5,
-//   },
-//   {
-//     course: "GMAT",
-//     fee: 6000000,
-//     salary: 4500000,
-//     description: "Bonjour",
-//     time: 3,
-//   },
-//   {
-//     course: "SAT",
-//     fee: 4800000,
-//     salary: 3600000,
-//     description: "Ciao",
-//     time: 2,
-//   },
-// ];
 var courseData;
 $(document).ready(function () {
   loadData();
@@ -43,7 +6,7 @@ $(document).ready(function () {
 function loadData() {
   $.ajax({
     type: "get",
-    url: "http://localhost:3000/courses",
+    url: API_URL + "/courses",
     headers: {
       Authorization: "Bearer " + localStorage.getItem("apitoken"),
     },
@@ -60,24 +23,24 @@ function loadData() {
           `
         </td>
         <td class="px-6 py-4">
-        ` +
-          el["paidStudent"].toLocaleString("en-US") +
-          ` đ
+        `  +
+          BkCurrency.format(el["paidStudent"]) +
+          `
         </td>
         <td class="px-6 py-4">
-        ` +
-          el["prizeStudent"].toLocaleString("en-US") +
-          ` đ
+        `  +
+          BkCurrency.format(el["prizeStudent"]) +
+          `
         </td>
         <td class="px-6 py-4">
-        ` +
-          el["paidTeacher"].toLocaleString("en-US") +
-          ` đ
+        `  +
+          BkCurrency.format(el["paidTeacher"]) +
+          `
         </td>
         <td class="px-6 py-4">
-        ` +
-          el["prizeTeacher"].toLocaleString("en-US") +
-          ` đ
+        `  +
+          BkCurrency.format(el["prizeTeacher"]) +
+          `
         </td>
         <td class="px-6 py-4">
         ` +
@@ -96,7 +59,7 @@ function loadData() {
     </svg>
                 <div id="detail" role="tooltip"
                     class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium text-white transition-opacity duration-300 bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700">
-                    Chi tiết
+                    ` + i18n.t('action.detail') + `
                     <div class="tooltip-arrow" data-popper-arrow></div>
             </button>
             <button type="button" data-id=` +
@@ -113,7 +76,7 @@ function loadData() {
                 </svg>
                 <div id="update" role="tooltip"
                     class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium text-white transition-opacity duration-300 bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700">
-                    Chỉnh sửa
+                    ` + i18n.t('action.edit') + `
                     <div class="tooltip-arrow" data-popper-arrow></div>
             </button>
             <button type="button" data-tooltip-target="delete"
@@ -129,7 +92,7 @@ function loadData() {
                 </svg>
                 <div id="delete" role="tooltip"
                     class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium text-white transition-opacity duration-300 bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700">
-                    Xóa
+                    ` + i18n.t('action.delete') + `
                     <div class="tooltip-arrow" data-popper-arrow></div>
             </button>
         </td>
@@ -191,7 +154,7 @@ function loadAddData() {
                 <div class="grid gap-6 mb-6 md:grid-cols-4">
                     <div>
                         <label for="courseName"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Lớp học</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.class_name') + `</label>
                         <input type="text" id="courseName"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                             placeholder="IELTS"
@@ -199,42 +162,42 @@ function loadAddData() {
                     </div>
                     <div>
                         <label for="imgintro"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Hình giới thiệu</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.intro_img') + `</label>
                         <input type="text" id="imgintro"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                             placeholder="...." required>
                     </div>
                     <div>
                         <label for="short"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Mô tả ngắn</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.short_desc') + `</label>
                         <input type="text" id="short"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                             placeholder="...." required>
                     </div>
                     <div>
                         <label for="img"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Hình mô tả</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.desc_img') + `</label>
                         <input type="text" id="img"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                             placeholder="...." required>
                     </div>
                     <div>
                         <label for="intro"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Giới thiệu</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.intro') + `</label>
                         <input type="text" id="intro"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                             placeholder="...." required>
                     </div>
                     <div>
                         <label for="description"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Mô tả</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.description') + `</label>
                         <input type="text" id="description"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                             placeholder="...." required>
                     </div>
                     <div>
                         <label for="fee"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Học phí</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.tuition') + `</label>
                         <input type="text" id="fee"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                             placeholder="1000000"
@@ -242,14 +205,14 @@ function loadAddData() {
                     </div>
                     <div>
                         <label for="prizeStudent"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Học bổng</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.scholarship') + `</label>
                         <input type="text" id="prizeStudent"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                             placeholder="1000000" required>
                     </div>
                     <div>
                         <label for="salary"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Lương</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.salary') + `</label>
                         <input type="text" id="salary"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                             placeholder="1000000"
@@ -257,16 +220,16 @@ function loadAddData() {
                     </div>
                     <div>
                         <label for="prizeTeacher"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Thưởng</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.bonus') + `</label>
                         <input type="text" id="prizeTeacher"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                             placeholder="1000000" required>
                     </div>
                     <div>
                         <label for="time"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Thời gian</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.duration') + `</label>
                         <input type="number" id="time"
-                            class="disabled bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="1 tháng" required>
+                            class="disabled bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" ${i18n.t('placeholder.duration')} required>
                     </div>
                 </div>
         </form>
@@ -276,14 +239,14 @@ function loadAddData() {
                     class="closeBtn inline-flex items-center justify-center p-0.5 mb-2 mr-2 overflow-hidden text-sm font-medium text-gray-900 rounded-lg group bg-gradient-to-br from-pink-500 to-orange-400 group-hover:from-pink-500 group-hover:to-orange-400 hover:text-white dark:text-white focus:ring-4 focus:outline-none focus:ring-pink-200 dark:focus:ring-pink-800">
                     <span
                         class="w-full px-5 py-2.5 transition-all ease-in duration-75 bg-white dark:bg-gray-900 rounded-md group-hover:bg-opacity-0">
-                        Hủy
+                        ` + i18n.t('action.cancel') + `
                     </span>
                 </button>
                 <button form="addForm" type="submit"
                     class="submitAddBtn inline-flex items-center justify-center p-0.5 mb-2 mr-2 overflow-hidden text-sm font-medium text-gray-900 rounded-lg group bg-gradient-to-br from-teal-300 to-lime-300 group-hover:from-teal-300 group-hover:to-lime-300 dark:text-white dark:hover:text-gray-900 focus:ring-4 focus:outline-none focus:ring-lime-200 dark:focus:ring-lime-800 hover:text-white">
                     <span
                         class="w-full px-5 py-2.5 transition-all ease-in duration-75 bg-white dark:bg-gray-900 rounded-md group-hover:bg-opacity-0">
-                        Thêm
+                        ` + i18n.t('action.add') + `
                     </span>
                 </button>
             </div>
@@ -339,13 +302,13 @@ function addData() {
     ) {
       Toast.fire({
         icon: "error",
-        title: "Vui lòng nhập đầy đủ thông tin",
+        title: i18n.t('toast.fill_all'),
       });
       return;
     }
     $.ajax({
       type: "post",
-      url: "http://localhost:3000/courses/course",
+      url: API_URL + "/courses/course",
       headers: {
         Authorization: "Bearer " + localStorage.getItem("apitoken"),
       },
@@ -366,7 +329,7 @@ function addData() {
       success: function (res) {
         Toast.fire({
           icon: "success",
-          title: "Thêm khóa học thành công",
+          title: i18n.t('toast.add_course_ok'),
         }).then(() => {
           $("#addModal").removeClass("opacity-100");
           $("#addModal").addClass("invisible opacity-0");
@@ -398,7 +361,7 @@ function loadEditData() {
           <div class="grid gap-6 mb-6 md:grid-cols-4">
               <div>
                   <label for="courseName"
-                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Lớp học</label>
+                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.class_name') + `</label>
                   <input type="text" id="courseName"
                       class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="` +
       courseData[id].name +
@@ -410,7 +373,7 @@ function loadEditData() {
               </div>
               <div>
                   <label for="imgintro"
-                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Hình giới thiệu</label>
+                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.intro_img') + `</label>
                   <input type="text" id="imgintro"
                       class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="` +
       courseData[id].imgintro +
@@ -419,7 +382,7 @@ function loadEditData() {
               </div>
               <div>
                   <label for="short"
-                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Mô tả ngắn</label>
+                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.short_desc') + `</label>
                   <input type="text" id="short"
                       class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="` +
       courseData[id].short +
@@ -428,7 +391,7 @@ function loadEditData() {
               </div>
               <div>
                   <label for="img"
-                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Hình mô tả</label>
+                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.desc_img') + `</label>
                   <input type="text" id="img"
                       class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="` +
       courseData[id].img +
@@ -437,7 +400,7 @@ function loadEditData() {
               </div>
               <div>
                   <label for="intro"
-                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Giới thiệu</label>
+                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.intro') + `</label>
                   <input type="text" id="intro"
                       class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="` +
       courseData[id].intro +
@@ -446,7 +409,7 @@ function loadEditData() {
               </div>
               <div>
                   <label for="description"
-                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Mô tả</label>
+                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.description') + `</label>
                   <textarea id="description"
                       class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="` +
       courseData[id].description +
@@ -455,7 +418,7 @@ function loadEditData() {
               </div>
               <div>
                   <label for="fee"
-                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Học phí</label>
+                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.tuition') + `</label>
                   <input type="text" id="fee"
                       class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="` +
       courseData[id].paidStudent +
@@ -465,7 +428,7 @@ function loadEditData() {
               </div>
               <div>
                   <label for="prizeStudent"
-                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Học bổng</label>
+                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.scholarship') + `</label>
                   <input type="text" id="prizeStudent"
                       class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="` +
       courseData[id].prizeStudent +
@@ -474,7 +437,7 @@ function loadEditData() {
               </div>
               <div>
                   <label for="salary"
-                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Lương</label>
+                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.salary') + `</label>
                   <input type="text" id="salary"
                       class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="` +
       courseData[id].paidTeacher +
@@ -484,7 +447,7 @@ function loadEditData() {
               </div>
               <div>
                   <label for="prizeTeacher"
-                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Thưởng</label>
+                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.bonus') + `</label>
                   <input type="text" id="prizeTeacher"
                       class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="` +
       courseData[id].prizeTeacher +
@@ -493,11 +456,11 @@ function loadEditData() {
               </div>
               <div>
                   <label for="time"
-                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Thời gian</label>
+                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.duration') + `</label>
                   <input type="number" id="time"
                       class="disabled bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="` +
       courseData[id].maxAttendDate +
-      `" placeholder="1 tháng" required>
+      `" ${i18n.t('placeholder.duration')} required>
               </div>
           </div>
   </form>
@@ -507,14 +470,14 @@ function loadEditData() {
               class="closeBtn inline-flex items-center justify-center p-0.5 mb-2 mr-2 overflow-hidden text-sm font-medium text-gray-900 rounded-lg group bg-gradient-to-br from-pink-500 to-orange-400 group-hover:from-pink-500 group-hover:to-orange-400 hover:text-white dark:text-white focus:ring-4 focus:outline-none focus:ring-pink-200 dark:focus:ring-pink-800">
               <span
                   class="w-full px-5 py-2.5 transition-all ease-in duration-75 bg-white dark:bg-gray-900 rounded-md group-hover:bg-opacity-0">
-                  Hủy
+                  ` + i18n.t('action.cancel') + `
               </span>
           </button>
           <button form="addForm" type="submit"
               class="submitEditBtn inline-flex items-center justify-center p-0.5 mb-2 mr-2 overflow-hidden text-sm font-medium text-gray-900 rounded-lg group bg-gradient-to-br from-teal-300 to-lime-300 group-hover:from-teal-300 group-hover:to-lime-300 dark:text-white dark:hover:text-gray-900 focus:ring-4 focus:outline-none focus:ring-lime-200 dark:focus:ring-lime-800 hover:text-white">
               <span
                   class="w-full px-5 py-2.5 transition-all ease-in duration-75 bg-white dark:bg-gray-900 rounded-md group-hover:bg-opacity-0">
-                  Thay đổi
+                  ` + i18n.t('action.change') + `
               </span>
           </button>
       </div>
@@ -571,23 +534,23 @@ function editData(id) {
     ) {
       Toast.fire({
         icon: "error",
-        title: "Vui lòng nhập đầy đủ thông tin",
+        title: i18n.t('toast.fill_all'),
       });
       return;
     }
     Swal.fire({
-      title: "Bạn chắc chứ?",
-      text: "Bạn đang chỉnh sửa thông tin của " + courseData[id]["name"],
+      title: i18n.t('confirm.title'),
+      text: i18n.t('confirm.editing', {name: courseData[id]["name"]}),
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#3085d6",
       cancelButtonColor: "#d33",
-      confirmButtonText: "Xác nhận",
+      confirmButtonText: i18n.t('action.confirm'),
     }).then((result) => {
       if (result.isConfirmed) {
         $.ajax({
           type: "patch",
-          url: "http://localhost:3000/courses/course",
+          url: API_URL + "/courses/course",
           headers: {
             Authorization: "Bearer " + localStorage.getItem("apitoken"),
           },
@@ -609,7 +572,7 @@ function editData(id) {
           success: function (res) {
             Toast.fire({
               icon: "success",
-              title: "Sửa khóa học thành công",
+              title: i18n.t('toast.edit_course_ok'),
             }).then(() => {
               $("#editModal").removeClass("opacity-100");
               $("#editModal").addClass("invisible opacity-0");
@@ -643,19 +606,19 @@ function deleteData() {
     e.preventDefault();
     var id = $(this).attr("data-id");
     Swal.fire({
-      title: "Bạn chắc chứ?",
-      text: "Bạn đang xóa thông tin của " + courseData[id]["name"],
+      title: i18n.t('confirm.title'),
+      text: i18n.t('confirm.deleting', {name: courseData[id]["name"]}),
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#3085d6",
       cancelButtonColor: "#d33",
-      confirmButtonText: "Xác nhận",
+      confirmButtonText: i18n.t('action.confirm'),
     }).then((result) => {
       if (result.isConfirmed) {
         $.ajax({
           type: "delete",
           url:
-            "http://localhost:3000/courses/course?name=" +
+            API_URL + "/courses/course?name=" +
             courseData[id]["name"],
           headers: {
             Authorization: "Bearer " + localStorage.getItem("apitoken"),
@@ -664,7 +627,7 @@ function deleteData() {
           success: function (res) {
             Toast.fire({
               icon: "success",
-              title: "Xóa khóa học thành công",
+              title: i18n.t('toast.delete_course_ok'),
             }).then(() => {
               loadData();
             });

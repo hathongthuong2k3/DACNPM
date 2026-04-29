@@ -1,79 +1,8 @@
-// var tableData = [
-//   {
-//     name: "Thái Ngọc Rạng",
-//     gender: "Nam",
-//     birthYear: new Date(2003, 0, 1),
-//     address: "KTX Khu A, Dĩ An, Bình Dương",
-//     phoneNumber: "0912345678",
-//     email: "rangthai@gmail.com",
-//     course: "IELTS 1",
-//     dates: 11,
-//     teacherName: "Nguyễn Đức Tùng",
-//     status: 0,
-//     listening: 1.0,
-//     speaking: 2.0,
-//     reading: 3.0,
-//     writing: 4.0,
-//     payClass: "IELTS1",
-//     payCash: 2000000,
-//     payStatus: 0,
-//     prizeClass: "",
-//     prizeCash: 0,
-//     prizeStatus: 0,
-//     rate: 2,
-//   },
-//   {
-//     name: "Nguyễn Thị Hằng",
-//     gender: "Nữ",
-//     birthYear: new Date(1995, 0, 1),
-//     address: "123 Main Street, Hanoi",
-//     phoneNumber: "0987654321",
-//     email: "hangnguyen@gmail.com",
-//     course: "TOEFL Prep",
-//     dates: 10,
-//     teacherName: "Nguyễn Đức Hải",
-//     status: 1,
-//     listening: 1.0,
-//     speaking: 5.0,
-//     reading: 3.0,
-//     writing: 4.0,
-//     payClass: "TOEIC",
-//     payCash: 3000000,
-//     payStatus: 0,
-//     prizeClass: "TOEIC",
-//     prizeCash: 2000000,
-//     prizeStatus: 0,
-//     rate: 5,
-//   },
-//   {
-//     name: "Lê Văn Hoàng",
-//     gender: "Nam",
-//     birthYear: new Date(2000, 0, 1),
-//     address: "456 Elm Street, Ho Chi Minh City",
-//     phoneNumber: "0123456789",
-//     email: "hoangle@gmail.com",
-//     course: "GRE Math",
-//     dates: 0,
-//     teacherName: "Nguyễn Phan Anh",
-//     status: -1,
-//     listening: 1.0,
-//     speaking: 2.0,
-//     reading: 9.0,
-//     writing: 8.0,
-//     payClass: "IELTS2",
-//     payCash: 3000000,
-//     payStatus: 1,
-//     prizeClass: "",
-//     prizeCash: 0,
-//     prizeStatus: 0,
-//     rate: 3,
-//   },
-// ];
 var tableData = [];
 var temp = [];
 $.ajax({
   type: "get",
-  url: "http://localhost:3000/teachers",
+  url: API_URL + "/teachers",
   headers: {
     Authorization: "Bearer " + localStorage.getItem("apitoken"),
   },
@@ -89,7 +18,7 @@ function loadData() {
   var str = "";
   $.ajax({
     type: "get",
-    url: "http://localhost:3000/teacherjoinclasses",
+    url: API_URL + "/teacherjoinclasses",
     headers: {
       Authorization: "Bearer " + localStorage.getItem("apitoken"),
     },
@@ -157,7 +86,7 @@ function loadData() {
                         d="M17.947 2.053a5.209 5.209 0 0 0-3.793-1.53A6.414 6.414 0 0 0 10 2.311 6.482 6.482 0 0 0 5.824.5a5.2 5.2 0 0 0-3.8 1.521c-1.915 1.916-2.315 5.392.625 8.333l7 7a.5.5 0 0 0 .708 0l7-7a6.6 6.6 0 0 0 2.123-4.508 5.179 5.179 0 0 0-1.533-3.793Z" />
                 </svg>
                 <div id="cheer" role="tooltip" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium text-white transition-opacity duration-300 bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700">
-    Tuyên dương
+    ` + i18n.t('action.commend') + `
     <div class="tooltip-arrow" data-popper-arrow></div>
             </button>
             <button data-tooltip-target="warning" data-email=` +
@@ -171,7 +100,7 @@ function loadData() {
                     priority_high
                 </span>
                 <div id="warning" role="tooltip" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium text-white transition-opacity duration-300 bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700">
-    Cảnh cáo
+    ` + i18n.t('action.warn') + `
     <div class="tooltip-arrow" data-popper-arrow></div>
             </button>
             <button data-tooltip-target="update" type="button"
@@ -187,7 +116,7 @@ function loadData() {
                         d="M13.243 3.2 7.359 9.081a.5.5 0 0 0-.136.256L6.51 12.9a.5.5 0 0 0 .59.59l3.566-.713a.5.5 0 0 0 .255-.136L16.8 6.757 13.243 3.2Z" />
                 </svg>
                 <div id="update" role="tooltip" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium text-white transition-opacity duration-300 bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700">
-    Chỉnh sửa
+    ` + i18n.t('action.edit') + `
     <div class="tooltip-arrow" data-popper-arrow></div>
             </button>
         </td>
@@ -197,7 +126,6 @@ function loadData() {
         addCheer();
         loadTeacherModal();
         loadRateModal();
-        // addRateModal();
       });
     },
   });
@@ -208,18 +136,18 @@ function addWarn() {
     var id = $(this).attr("data-id");
     var email = $(this).attr("data-email");
     Swal.fire({
-      title: "Bạn chắc chứ?",
-      text: "Bạn đang gửi cảnh cáo cho " + temp[id]["name"],
+      title: i18n.t('confirm.title'),
+      text: i18n.t('confirm.warning_msg', {name: temp[id]["name"]}),
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#3085d6",
       cancelButtonColor: "#d33",
-      confirmButtonText: "Xác nhận",
+      confirmButtonText: i18n.t('action.confirm'),
     }).then((result) => {
       if (result.isConfirmed) {
         $.ajax({
           type: "get",
-          url: "http://localhost:3000/sendWarning",
+          url: API_URL + "/sendWarning",
           headers: {
             Authorization: "Bearer " + localStorage.getItem("apitoken"),
           },
@@ -230,13 +158,13 @@ function addWarn() {
           success: function (res) {
             Toast.fire({
               icon: "success",
-              title: temp[id]["name"] + " đã được gửi cảnh cáo",
+              title: i18n.t('outcome.warned_ok', {name: temp[id]["name"]}),
             });
           },
           error: function (jqXHR, textStatus, errorThrown) {
             Toast.fire({
               icon: "error",
-              title: "Gửi không thành công",
+              title: i18n.t('toast.send_fail'),
             });
           },
         });
@@ -250,18 +178,18 @@ function addCheer() {
     var id = $(this).attr("data-id");
     var email = $(this).attr("data-email");
     Swal.fire({
-      title: "Bạn chắc chứ?",
-      text: "Bạn đang gửi thông báo tuyên dương cho " + temp[id]["name"],
+      title: i18n.t('confirm.title'),
+      text: i18n.t('confirm.commend_msg', {name: temp[id]["name"]}),
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#3085d6",
       cancelButtonColor: "#d33",
-      confirmButtonText: "Xác nhận",
+      confirmButtonText: i18n.t('action.confirm'),
     }).then((result) => {
       if (result.isConfirmed) {
         $.ajax({
           type: "get",
-          url: "http://localhost:3000/sendCheer",
+          url: API_URL + "/sendCheer",
           headers: {
             Authorization: "Bearer " + localStorage.getItem("apitoken"),
           },
@@ -272,13 +200,13 @@ function addCheer() {
           success: function (res) {
             Toast.fire({
               icon: "success",
-              title: temp[id]["name"] + " đã được tuyên dương",
+              title: i18n.t('outcome.commend_ok', {name: temp[id]["name"]}),
             });
           },
           error: function (jqXHR, textStatus, errorThrown) {
             Toast.fire({
               icon: "error",
-              title: "Gửi không thành công",
+              title: i18n.t('toast.send_fail'),
             });
           },
         });
@@ -301,18 +229,17 @@ function loadTeacherModal() {
                 <div>
                     <div class="gap-6 mb-6">
                         <label for="full_name"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Họ và tên</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.full_name') + `</label>
                         <input disabled type="text" id="full_name"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
-                            placeholder="Nguyễn Văn A" value="` +
+                            placeholder=\"${i18n.t('placeholder.person_name')}\" value="` +
       tableData[id]["name"] +
       `" required>
                     </div>
                 </div>
                 <div class="grid gap-6 mb-6 md:grid-cols-2">
                     <div>
-                        <label for="dob" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Năm
-                            sinh</label>
+                        <label for="dob" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.dob') + `</label>
                         <input disabled type="date" id="dob"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                             value=` +
@@ -321,7 +248,7 @@ function loadTeacherModal() {
                     </div>
                     <div>
                         <label for="gender"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Giới tính</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.gender') + `</label>
                         <div class="flex">`;
     if (tableData[id]["sex"] === "M") {
       str += `<div class="flex items-center mt-3 mr-4">
@@ -334,7 +261,7 @@ function loadTeacherModal() {
                             <input disabled id="inline-2-radio" type="radio" value="F" name="inline-radio-group"
                                 class="w-6 h-6 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600">
                             <label for="inline-2-radio"
-                                class="ml-2 text-sm font-medium text-gray-900 dark:text-gray-300">Nữ</label>
+                                class="ml-2 text-sm font-medium text-gray-900 dark:text-gray-300">` + i18n.t('label.female') + `</label>
                         </div>`;
     } else {
       str += `<div class="flex items-center mt-3 mr-4">
@@ -347,7 +274,7 @@ function loadTeacherModal() {
                             <input disabled id="inline-2-radio" type="radio" value="F" name="inline-radio-group"
                             checked class="w-6 h-6 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600">
                             <label for="inline-2-radio"
-                                class="ml-2 text-sm font-medium text-gray-900 dark:text-gray-300">Nữ</label>
+                                class="ml-2 text-sm font-medium text-gray-900 dark:text-gray-300">` + i18n.t('label.female') + `</label>
                         </div>`;
     }
     str +=
@@ -358,7 +285,7 @@ function loadTeacherModal() {
                 <div class="gap-6 mb-6">
                     <div>
                         <label for="address"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Địa chỉ</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.address') + `</label>
                         <input disabled type="text" id="address"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                             placeholder="" value="` +
@@ -368,8 +295,7 @@ function loadTeacherModal() {
                 </div>
                 <div class="grid gap-6 mb-6 md:grid-cols-2">
                     <div>
-                        <label for="phone" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Số
-                            điện thoại</label>
+                        <label for="phone" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.phone') + `</label>
                         <input disabled type="tel" id="phone"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                             placeholder="0912345678" value="` +
@@ -377,8 +303,7 @@ function loadTeacherModal() {
       `"pattern="[0-9]{10}" required>
                     </div>
                     <div>
-                        <label for="email" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Địa
-                            chỉ email</label>
+                        <label for="email" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.email') + `</label>
                         <input disabled type="email" id="email"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                             placeholder="nguyenvana@company.com" value="` +
@@ -403,7 +328,7 @@ function loadTeacherModal() {
                         class="w-full closeBtn inline-flex items-center justify-center p-0.5 mb-2 mr-2 overflow-hidden text-sm font-medium text-gray-900 rounded-lg group bg-gradient-to-br from-pink-500 to-orange-400 group-hover:from-pink-500 group-hover:to-orange-400 hover:text-white dark:text-white focus:ring-4 focus:outline-none focus:ring-pink-200 dark:focus:ring-pink-800" style="margin-top:15vh">
                         <span
                             class="w-full px-5 py-2.5 transition-all ease-in duration-75 bg-white dark:bg-gray-900 rounded-md group-hover:bg-opacity-0">
-                            Hủy
+                            ` + i18n.t('action.cancel') + `
                         </span>
                     </button>
         </div>
@@ -437,16 +362,16 @@ function loadRateModal() {
             <div class="grid gap-6 mb-6 md:grid-cols-3">
                 <div>
                     <label for="full_name"
-                        class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Họ và tên</label>
+                        class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.full_name') + `</label>
                     <input disabled type="text" id="full_name"
                         class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
-                        placeholder="Nguyễn Văn A" value="` +
+                        placeholder=\"${i18n.t('placeholder.person_name')}\" value="` +
       temp[id]["name"] +
       `" required>
                 </div>
                 <div>
                     <label for="Lớp"
-                        class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Lớp</label>
+                        class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.class') + `</label>
                     <input type="Lớp" id="Lớp"
                         class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                         placeholder="IELTS 1" value="` +
@@ -455,7 +380,7 @@ function loadRateModal() {
                 </div>
                 <div>
                     <label for="rate"
-                        class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Đánh giá</label>
+                        class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.rating') + `</label>
                     <input type="number" id="rate"
                         class="disabled bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                         value=` +
@@ -470,14 +395,14 @@ function loadRateModal() {
                     class=" closeBtn inline-flex items-center justify-center p-0.5 mb-2 overflow-hidden text-sm font-medium text-gray-900 rounded-lg group bg-gradient-to-br from-pink-500 to-orange-400 group-hover:from-pink-500 group-hover:to-orange-400 hover:text-white dark:text-white focus:ring-4 focus:outline-none focus:ring-pink-200 dark:focus:ring-pink-800">
                     <span
                         class="w-full px-5 py-2.5 transition-all ease-in duration-75 bg-white dark:bg-gray-900 rounded-md group-hover:bg-opacity-0">
-                        Hủy
+                        ` + i18n.t('action.cancel') + `
                     </span>
                 </button>
             <button form="editForm"
                 class="submitEditBtn inline-flex items-center justify-center p-0.5 mb-2 mr-2 overflow-hidden text-sm font-medium text-gray-900 rounded-lg group bg-gradient-to-br from-teal-300 to-lime-300 group-hover:from-teal-300 group-hover:to-lime-300 dark:text-white dark:hover:text-gray-900 focus:ring-4 focus:outline-none focus:ring-lime-200 dark:focus:ring-lime-800 hover:text-white">
                 <span
                     class="w-full px-5 py-2.5 transition-all ease-in duration-75 bg-white dark:bg-gray-900 rounded-md group-hover:bg-opacity-0">
-                    Thêm
+                    ` + i18n.t('action.add') + `
                 </span>
             </button>
         </div>
@@ -509,26 +434,22 @@ function editData(id) {
     if (rate > 5 || rate < 0) {
       Toast.fire({
         icon: "error",
-        title: "Đánh giá không hợp lệ",
+        title: i18n.t('validate.invalid_rating'),
       });
     } else {
       Swal.fire({
-        title: "Bạn chắc chứ?",
+        title: i18n.t('confirm.title'),
         text:
-          "Đánh giá của " +
-          temp[id]["name"] +
-          " dạy lớp " +
-          temp[id]["className"] +
-          " đang bị chỉnh sửa",
+          i18n.t('outcome.rating_editing', {name: temp[id]["name"], class: temp[id]["className"]}),
         icon: "warning",
         showCancelButton: true,
         confirmButtonColor: "#3085d6",
         cancelButtonColor: "#d33",
-        confirmButtonText: "Xác nhận",
+        confirmButtonText: i18n.t('action.confirm'),
       }).then((result) => {
         $.ajax({
           type: "patch",
-          url: "http://localhost:3000/teacherjoinclasses/rating",
+          url: API_URL + "/teacherjoinclasses/rating",
           headers: {
             Authorization: "Bearer " + localStorage.getItem("apitoken"),
           },
@@ -541,7 +462,7 @@ function editData(id) {
             if (result.isConfirmed) {
               Toast.fire({
                 icon: "success",
-                title: "Sửa đánh giá thành công",
+                title: i18n.t('toast.edit_ok'),
               }).then(() => {
                 $("#rateModal").removeClass("opacity-100");
                 $("#rateModal").addClass("invisible opacity-0");
@@ -558,150 +479,3 @@ function editData(id) {
     }
   });
 }
-// function addRateModal() {
-//   $(".addRate").click(function (e) {
-//     e.preventDefault();
-//     var str = "";
-//     str += `
-//             <div class="col-span-2 mb-5 p-6 bg-white border border-gray-200 rounded-lg shadow dark:bg-gray-800 dark:border-gray-700">
-//         <form id="addForm">
-//             <div class="grid gap-6 mb-6 md:grid-cols-3">
-//                 <div>
-//                     <label for="full_name"
-//                         class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Họ và tên</label>
-//                     <input type="text" id="full_name"
-//                         class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
-//                         placeholder="Nguyễn Văn A" required>
-//                 </div>
-//                 <div>
-//                     <label for="Lớp"
-//                         class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Lớp</label>
-//                     <input type="Lớp" id="Lớp"
-//                         class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
-//                         placeholder="IELTS 1" required>
-//                 </div>
-//                 <div>
-//                     <label for="rate"
-//                         class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Đánh giá</label>
-//                     <input type="number" id="rate"
-//                         class="disabled bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
-//                          required>
-//                 </div>
-//             </div>
-//         </form>
-//         <div style="margin-top: 4vh;">
-//         <div class="w-full flex justify-between">
-//             <button type="submit"
-//                 class="closeBtn inline-flex items-center justify-center p-0.5 mb-2 mr-2 overflow-hidden text-sm font-medium text-gray-900 rounded-lg group bg-gradient-to-br from-pink-500 to-orange-400 group-hover:from-pink-500 group-hover:to-orange-400 hover:text-white dark:text-white focus:ring-4 focus:outline-none focus:ring-pink-200 dark:focus:ring-pink-800">
-//                 <span
-//                     class="w-full px-5 py-2.5 transition-all ease-in duration-75 bg-white dark:bg-gray-900 rounded-md group-hover:bg-opacity-0">
-//                     Hủy
-//                 </span>
-//             </button>
-//             <button form="form" type="submit"
-//                 class="submitAddBtn inline-flex items-center justify-center p-0.5 mb-2 mr-2 overflow-hidden text-sm font-medium text-gray-900 rounded-lg group bg-gradient-to-br from-teal-300 to-lime-300 group-hover:from-teal-300 group-hover:to-lime-300 dark:text-white dark:hover:text-gray-900 focus:ring-4 focus:outline-none focus:ring-lime-200 dark:focus:ring-lime-800 hover:text-white">
-//                 <span
-//                     class="w-full px-5 py-2.5 transition-all ease-in duration-75 bg-white dark:bg-gray-900 rounded-md group-hover:bg-opacity-0">
-//                     Thêm
-//                 </span>
-//             </button>
-//             </div>
-//     </div>
-//         `;
-//     $("#rateModal").html(str);
-//     $(".addRate").addClass("hidden");
-//     $("#rateModal").removeClass("invisible opacity-0");
-//     $("#rateModal").addClass("opacity-100");
-//     $("#teacherModal").removeClass("opacity-100");
-//     $("#teacherModal").addClass("invisible opacity-0");
-//     setTimeout(function () {
-//       $("#teacherModal").html("");
-//     }, 200);
-//     $(".closeBtn").click(function (e) {
-//       $("#rateModal").removeClass("opacity-100");
-//       $("#rateModal").addClass("invisible opacity-0");
-//       setTimeout(function () {
-//         $(".addRate").removeClass("hidden");
-//         $("#rateModal").html("");
-//       }, 200);
-//     });
-//     addRate();
-//   });
-// }
-// function addRate() {
-//   $(".submitAddBtn").click(function (e) {
-//     e.preventDefault();
-//     var fullName = $("#full_name").val();
-//     var course = $("#Lớp").val();
-//     var rate = $("#rate").val();
-//     if (fullName == "") {
-//       Toast.fire({
-//         icon: "error",
-//         title: "Vui lòng nhập tên",
-//       });
-//     } else if (course == "") {
-//       Toast.fire({
-//         icon: "error",
-//         title: "Vui lòng nhập lớp",
-//       });
-//     } else if (rate == "") {
-//       Toast.fire({
-//         icon: "error",
-//         title: "Vui lòng nhập đánh giá",
-//       });
-//     } else if (rate > 5 || rate < 0) {
-//       Toast.fire({
-//         icon: "error",
-//         title: "Đánh giá không hợp lệ",
-//       });
-//     } else {
-//       var check = false;
-//       tableData.forEach((el) => {
-//         if (el["name"] === fullName) {
-//           check = true;
-//           Toast.fire({
-//             icon: "success",
-//             title: "Thêm thành công",
-//           }).then(() => {
-//             tableData.push({
-//               name: el["name"],
-//               gender: el["gender"],
-//               birthYear: el["birthYear"],
-//               address: el["address"],
-//               phoneNumber: el["phoneNumber"],
-//               email: el["email"],
-//               course: course,
-//               dates: el["dates"],
-//               teacherName: el["teacherName"],
-//               status: el["status"],
-//               listening: el["listening"],
-//               speaking: el["speaking"],
-//               reading: el["reading"],
-//               writing: el["writing"],
-//               payClass: el["payClass"],
-//               payCash: el["payCash"],
-//               payStatus: el["payStatus"],
-//               prizeClass: el["prizeClass"],
-//               prizeCash: el["prizeCash"],
-//               prizeStatus: el["prizeStatus"],
-//               rate: parseInt(rate),
-//             });
-//             $("#rateModal").removeClass("opacity-100");
-//             $("#rateModal").addClass("invisible opacity-0");
-//             setTimeout(function () {
-//               $(".addRate").removeClass("hidden");
-//               $("#rateModal").html("");
-//             }, 200);
-//             loadData();
-//           });
-//         }
-//       });
-//       if (check === false) {
-//         Toast.fire({
-//           icon: "error",
-//           title: "Tên không tồn tại",
-//         });
-//       }
-//     }
-//   });
-// }

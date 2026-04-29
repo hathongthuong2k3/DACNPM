@@ -31,7 +31,7 @@ function studentPage() {
   var str = "";
   $.ajax({
     type: "get",
-    url: "http://localhost:3000/studentjoinclasses/salary",
+    url: API_URL + "/studentjoinclasses/salary",
     headers: {
       Authorization: "Bearer " + localStorage.getItem("apitoken"),
     },
@@ -66,7 +66,7 @@ function studentPage() {
   });
   $.ajax({
     type: "get",
-    url: "http://localhost:3000/studentjoinclasses/prize",
+    url: API_URL + "/studentjoinclasses/prize",
     headers: {
       Authorization: "Bearer " + localStorage.getItem("apitoken"),
     },
@@ -117,7 +117,7 @@ function teacherPage() {
   var str = "";
   $.ajax({
     type: "get",
-    url: "http://localhost:3000/teacherjoinclasses/salary",
+    url: API_URL + "/teacherjoinclasses/salary",
     headers: {
       Authorization: "Bearer " + localStorage.getItem("apitoken"),
     },
@@ -161,7 +161,7 @@ function teacherPage() {
 
   $.ajax({
     type: "get",
-    url: "http://localhost:3000/teacherjoinclasses/prize",
+    url: API_URL + "/teacherjoinclasses/prize",
     headers: {
       Authorization: "Bearer " + localStorage.getItem("apitoken"),
     },
@@ -197,38 +197,3 @@ function teacherPage() {
   });
 }
 
-// var studentBill = [
-//   {
-//     className: "IELTS1",
-//     money: 2000000,
-//     status: "Đã thanh toán",
-//   },
-//   {
-//     className: "TOEIC",
-//     money: 1500000,
-//     status: "Chưa thanh toán",
-//   },
-//   {
-//     className: "IELTS2",
-//     money: 2000000,
-//     status: "Đã huỷ",
-//   },
-// ];
-
-// var teacherBill = [
-//   {
-//     className: "IELTS1",
-//     money: 3000000,
-//     status: "Đã nhận",
-//   },
-//   {
-//     className: "TOEIC",
-//     money: 2500000,
-//     status: "Chưa nhận",
-//   },
-//   {
-//     className: "IELTS2",
-//     money: 3400000,
-//     status: "Đã nhận",
-//   },
-// ];

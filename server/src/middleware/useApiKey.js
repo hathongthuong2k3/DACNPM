@@ -1,406 +1,221 @@
-var jwt = require("jsonwebtoken");
-var nodemailer = require("nodemailer");
+require('dotenv').config();
+const jwt = require("jsonwebtoken");
+const nodemailer = require("nodemailer");
 const User = require("../models/User");
 const Log = require("../models/Log");
-var index = 1;
+
+const JWT_SECRET = process.env.JWT_SECRET || "change_this_secret_in_production";
+const JWT_EXPIRES_IN = 8 * 60 * 60; // 8 giờ (giây)
+
+// OTP counter - in-memory, reset khi restart server
+// TODO: nên dùng Redis hoặc lưu DB cho production
+let otpIndex = 1;
+
+// ─── JWT ──────────────────────────────────────────────────────────────────────
 
 const createApiKey = (data) => {
-  var token = jwt.sign(
-    {
-      exp: Math.floor(Date.now() / 1000) + 8 * 60 * 60,
-      data: data,
-    },
-    "secret"
+  return jwt.sign(
+    { exp: Math.floor(Date.now() / 1000) + JWT_EXPIRES_IN, data },
+    JWT_SECRET
   );
-  return token;
 };
+
+// ─── Mail transporter ─────────────────────────────────────────────────────────
+
 const transporter = nodemailer.createTransport({
   port: 465,
   host: "smtp.gmail.com",
   auth: {
-    user: "thaingocrang2014@gmail.com",
-    pass: "kkxmcqhenpyhqkzv",
+    user: process.env.MAIL_USER,
+    pass: process.env.MAIL_PASS,
   },
   secure: true,
 });
+
+// Helper gửi mail và ghi log
+const dispatchMail = (mailData, logAction, userId, res) => {
+  transporter.sendMail(mailData, async (error, info) => {
+    await Log.addLog(userId, logAction, Date.now(), !error).catch(() => {});
+    if (error) {
+      return res.status(400).json({ check: false, msg: "Gửi email thất bại" });
+    }
+    return res.status(200).json({ check: true, message: "Mail sent", message_id: info.messageId });
+  });
+};
+
+// ─── Middleware xác thực JWT ──────────────────────────────────────────────────
+
+const ADMIN_ONLY_ROUTES = new Set([
+  "/admins", "/course", "/register-logs", "/logs",
+  "/sponsors", "/emails", "/staff", "/showtimekeeping",
+  "/tempkeeping", "/salary", "/staff/null", "/prize", "/prize/null",
+]);
+
+const STAFF_AND_ABOVE_ROUTES = new Set([
+  "/files", "/classes", "/sendPay", "/sendPrize",
+  "/sendSalary", "/sendWarning", "/sendFile", "/sendCheer",
+]);
+
+const TEACHER_ROUTES = new Set(["/teachers", "/teacherjoinclasses"]);
+const STUDENT_ROUTES = new Set(["/students", "/studentjoinclasses"]);
+
 const requireApiKey = (req, res, next) => {
   if (!req.headers.authorization) {
     return res.status(403).json({ check: false, msg: "Bạn chưa đăng nhập" });
   }
-  const apiKey = req.headers.authorization.split(" ")[1];
-  jwt.verify(apiKey, "secret", async (err, decoded) => {
+
+  const token = req.headers.authorization.split(" ")[1];
+  jwt.verify(token, JWT_SECRET, async (err, decoded) => {
     if (err || !decoded) {
-      return res.status(404).json({ check: false, msg: "Bạn chưa đăng nhập" });
-    } else {
-      const queryResult = await User.authUser(
-        decoded.data.id,
-        decoded.data.role
-      );
-      const admin =
-        decoded.data.role !== "admin" &&
-        (req.baseUrl === "/admins" ||
-          req.baseUrl === "/course" ||
-          req.baseUrl === "/register-logs" ||
-          req.baseUrl === "/logs" ||
-          req.baseUrl === "/sponsors" ||
-          req.baseUrl === "/emails" ||
-          req.baseUrl === "/staff" ||
-          req.baseUrl === "/showtimekeeping" ||
-          req.baseUrl === "/tempkeeping" ||
-          req.baseUrl === "/salary" ||
-          req.baseUrl === "/staff/null" ||
-          req.baseUrl === "/prize" ||
-          req.baseUrl === "/prize/null");
-      const staff =
-        decoded.data.role !== "staff" &&
-        decoded.data.role !== "admin" &&
-        (req.baseUrl === "/files" ||
-          req.baseUrl === "/classes" ||
-          req.baseUrl === "/sendPay" ||
-          req.baseUrl === "/sendPrize" ||
-          req.baseUrl === "/sendSalary" ||
-          req.baseUrl === "/sendWarning" ||
-          req.baseUrl === "/sendFile" ||
-          req.baseUrl === "/sendCheer");
-      const teacher =
-        decoded.data.role !== "staff" &&
-        decoded.data.role !== "admin" &&
-        decoded.data.role !== "teacher" &&
-        (req.baseUrl === "/teachers" || req.baseUrl === "/teacherjoinclasses");
-      const student =
-        decoded.data.role !== "staff" &&
-        decoded.data.role !== "admin" &&
-        decoded.data.role !== "student" &&
-        (req.baseUrl === "/students" || req.baseUrl === "/studentjoinclasses");
-      if (admin || staff || teacher || student) {
-        return res
-          .status(403)
-          .json({ check: false, msg: "Đây là nơi không dành cho bạn" });
-      }
-      if (!queryResult || queryResult == null) {
-        return res
-          .status(404)
-          .json({ check: false, msg: "Bạn chưa đăng nhập" });
+      return res.status(401).json({ check: false, msg: "Token không hợp lệ hoặc đã hết hạn" });
+    }
+
+    const { role, id } = decoded.data;
+    const base = req.baseUrl;
+
+    if (role !== "admin" && ADMIN_ONLY_ROUTES.has(base)) {
+      return res.status(403).json({ check: false, msg: "Đây là nơi không dành cho bạn" });
+    }
+    if (role !== "staff" && role !== "admin" && STAFF_AND_ABOVE_ROUTES.has(base)) {
+      return res.status(403).json({ check: false, msg: "Đây là nơi không dành cho bạn" });
+    }
+    if (!["staff", "admin", "teacher"].includes(role) && TEACHER_ROUTES.has(base)) {
+      return res.status(403).json({ check: false, msg: "Đây là nơi không dành cho bạn" });
+    }
+    if (!["staff", "admin", "student"].includes(role) && STUDENT_ROUTES.has(base)) {
+      return res.status(403).json({ check: false, msg: "Đây là nơi không dành cho bạn" });
+    }
+
+    try {
+      const queryResult = await User.authUser(id, role);
+      if (!queryResult) {
+        return res.status(401).json({ check: false, msg: "Tài khoản không tồn tại" });
       }
       res.user = queryResult;
       next();
+    } catch (dbErr) {
+      console.error("Auth DB error:", dbErr);
+      return res.status(500).json({ check: false, msg: "Lỗi máy chủ" });
     }
   });
 };
 
-const sendMail = async (req, res, next) => {
+// ─── Middleware gửi mail OTP đăng ký ─────────────────────────────────────────
+
+const sendMail = async (req, res) => {
   const { to, role } = req.query;
   const checkMail = await User.checkEmail(to, role);
   if (!checkMail) {
-    return res
-      .status(403)
-      .json({ check: false, msg: "Bạn không có quyền đăng ký" });
-  } else {
-    const mailData = {
-      from: "BK English Center",
-
-      to: to,
-      subject: "Đăng ký tài khoản",
-      html:
-        `
-            <b>Chào bạn! </b>
-            <br/> 
-            <p>Đây là mã xác thực của bạn</p>
-            ` +
-        createApiKey(index) +
-        `<br/>
-            <p>Lưu ý: Vui lòng không chia sẻ với bất kì ai khác, mã chỉ có tác dụng trong 5 phút và chỉ sử dụng được 1 lần</p>`,
-    };
-    transporter.sendMail(mailData, (error, info) => {
-      if (error) {
-        res.status(400).send({
-          check: false,
-          msg: error,
-        });
-      }
-      res.status(200).send({
-        check: true,
-        message: "Mail send",
-        message_id: info.messageId,
-      });
-    });
+    return res.status(403).json({ check: false, msg: "Bạn không có quyền đăng ký" });
   }
-};
-const sendCheer = async (req, res, next) => {
-  const { to } = req.query;
+
+  const otpToken = createApiKey(otpIndex);
   const mailData = {
     from: "BK English Center",
-
-    to: to,
-    subject: "Tuyên dương",
+    to,
+    subject: "Đăng ký tài khoản",
     html: `
-            <b>Chào bạn! </b>
-            <br/> 
-            <p>Cảm ơn vì đã đồng hành cùng chúng tôi trong suốt thời gian qua</p>
-            <br/>
-            <p>Thật tốt khi được làm việc chung với bạn</p>`,
+      <b>Chào bạn!</b><br/>
+      <p>Đây là mã xác thực của bạn:</p>
+      <p><b>${otpToken}</b></p>
+      <p><i>Lưu ý: Vui lòng không chia sẻ với bất kì ai khác. Mã chỉ có tác dụng trong 5 phút và chỉ sử dụng được 1 lần.</i></p>
+    `,
   };
-  transporter.sendMail(mailData, async (error, info) => {
+
+  transporter.sendMail(mailData, (error, info) => {
     if (error) {
-      const result = await Log.addLog(
-        res.user.id,
-        "Gửi email tuyên dương",
-        Date.now(),
-        false
-      );
-      res.status(400).send({
-        check: false,
-        msg: error,
-      });
-    } else {
-      const result = await Log.addLog(
-        res.user.id,
-        "Gửi email tuyên dương",
-        Date.now(),
-        true
-      );
-      res.status(200).send({
-        check: true,
-        message: "Mail send",
-        message_id: info.messageId,
-      });
+      return res.status(400).json({ check: false, msg: "Gửi email thất bại" });
     }
+    res.status(200).json({ check: true, message: "Mail sent", message_id: info.messageId });
   });
 };
-const sendPay = async (req, res, next) => {
-  const { to } = req.query;
-  const mailData = {
-    from: "BK English Center",
 
-    to: to,
-    subject: "Đóng tiền học phí",
-    html: `
-            <b>Chào bạn! </b>
-            <br/> 
-            <p>Cảm ơn vì đã đồng hành cùng chúng tôi trong suốt thời gian qua</p>
-            <br/>
-            <p>Sau khi kiểm tra thì chúng tôi thấy bạn chưa đóng tiền học phí. Hãy đến trung tâm gần nhất để thanh toán</p>`,
-  };
-  transporter.sendMail(mailData, async (error, info) => {
-    if (error) {
-      const result = await Log.addLog(
-        res.user.id,
-        "Gửi thông báo đóng học phí",
-        Date.now(),
-        false
-      );
-      res.status(400).send({
-        check: false,
-        msg: error,
-      });
-    } else {
-      const result = await Log.addLog(
-        res.user.id,
-        "Gửi thông báo đóng học phí",
-        Date.now(),
-        true
-      );
-      res.status(200).send({
-        check: true,
-        message: "Mail send",
-        message_id: info.messageId,
-      });
-    }
-  });
-};
-const sendSalary = async (req, res, next) => {
-  const { to } = req.query;
-  const mailData = {
-    from: "BK English Center",
+// ─── Middleware xác thực OTP ──────────────────────────────────────────────────
 
-    to: to,
-    subject: "Nhận lương",
-    html: `
-            <b>Chào bạn! </b>
-            <br/> 
-            <p>Cảm ơn vì đã đồng hành cùng chúng tôi trong suốt thời gian qua</p>
-            <br/>
-            <p>Sau khi kiểm tra thì chúng tôi thấy bạn nhận được lượng. Hãy đến trung tâm gần nhất để thanh toán</p>`,
-  };
-  transporter.sendMail(mailData, async (error, info) => {
-    if (error) {
-      const result = await Log.addLog(
-        res.user.id,
-        "Gửi thông báo nhận lương",
-        Date.now(),
-        false
-      );
-      res.status(400).send({
-        check: false,
-        msg: error,
-      });
-    } else {
-      const result = await Log.addLog(
-        res.user.id,
-        "Gửi thông báo nhận lương",
-        Date.now(),
-        true
-      );
-      res.status(200).send({
-        check: true,
-        message: "Mail send",
-        message_id: info.messageId,
-      });
-    }
-  });
-};
-const sendPrize = async (req, res, next) => {
-  const { to } = req.query;
-  const mailData = {
-    from: "BK English Center",
-
-    to: to,
-    subject: "Tuyên dương",
-    html: `
-            <b>Chào bạn! </b>
-            <br/> 
-            <p>Cảm ơn vì đã đồng hành cùng chúng tôi trong suốt thời gian qua</p>
-            <br/>
-            <p>Sau quá trình làm việc rất tích cực của bạn, chúng tôi muốn thông báo rằng bạn đã nhận được phần thưởng của trung tâm. Hãy đến trung tâm mà bạn đã học để nhận thưởng</p>`,
-  };
-  transporter.sendMail(mailData, async (error, info) => {
-    if (error) {
-      const result = await Log.addLog(
-        res.user.id,
-        "Gửi thông báo nhận thưởng",
-        Date.now(),
-        false
-      );
-      res.status(400).send({
-        check: false,
-        msg: error,
-      });
-    } else {
-      const result = await Log.addLog(
-        res.user.id,
-        "Gửi thông báo nhận thưởng",
-        Date.now(),
-        true
-      );
-      res.status(200).send({
-        check: true,
-        message: "Mail send",
-        message_id: info.messageId,
-      });
-    }
-  });
-};
-const sendWarning = async (req, res, next) => {
-  const { to } = req.query;
-  const mailData = {
-    from: "BK English Center",
-
-    to: to,
-    subject: "Yêu cầu chấn chỉnh",
-    html: `
-            <b>Chào bạn! </b>
-            <br/> 
-            <p>Hình như bạn đang có dấu hiệu đi xuống trong làm việc</p>
-            <br/>
-            <p>Nếu có bất kì điều gì cần trao đổi hãy liên hệ ngay với chúng tôi. Hãy để mỗi ngày đi làm là một niềm vui</p>`,
-  };
-  transporter.sendMail(mailData, async (error, info) => {
-    if (error) {
-      const result = await Log.addLog(
-        res.user.id,
-        "Gửi thông báo cảnh cáo",
-        Date.now(),
-        false
-      );
-      res.status(400).send({
-        check: false,
-        msg: error,
-      });
-    } else {
-      const result = await Log.addLog(
-        res.user.id,
-        "Gửi thông báo cảnh cáo",
-        Date.now(),
-        true
-      );
-      res.status(200).send({
-        check: true,
-        message: "Mail send",
-        message_id: info.messageId,
-      });
-    }
-  });
-};
-const sendFile = async (req, res, next) => {
-  const { to } = req.query;
-  const mailData = {
-    from: "BK English Center",
-
-    to: to,
-    subject: "Thông báo đến nhận sách",
-    html: `
-            <b>Chào bạn! </b>
-            <br/> 
-            <p>Tài liệu bạn yêu cầu đã có</p>
-            <br/>
-            <p>Hãy ghé trung tâm mà bạn đã yêu cầu để nhận tài liệu</p>`,
-  };
-  transporter.sendMail(mailData, async (error, info) => {
-    if (error) {
-      const result = await Log.addLog(
-        res.user.id,
-        "Gửi thông báo nhận tài liệu",
-        Date.now(),
-        false
-      );
-      res.status(400).send({
-        check: false,
-        msg: error,
-      });
-    } else {
-      const result = await Log.addLog(
-        res.user.id,
-        "Gửi thông báo nhận tài liệu",
-        Date.now(),
-        true
-      );
-      res.status(200).send({
-        check: true,
-        message: "Mail send",
-        message_id: info.messageId,
-      });
-    }
-  });
-};
 const requireOtp = (req, res, next) => {
-  if (req.body.role === "admin" || req.body.role === "staff") {
-    if (!req.headers.authorization) {
-      return res
-        .status(403)
-        .json({ check: false, msg: "Bạn không có quyền đăng ký" });
-    } else {
-      const apiKey = req.headers.authorization.split(" ")[1];
-      jwt.verify(apiKey, "secret", async (err, decoded) => {
-        if (err || !decoded) {
-          return res
-            .status(404)
-            .json({ check: false, msg: "Bạn không có quyền đăng ký" });
-        } else {
-          if (decoded.data === index) {
-            index++;
-            next();
-          } else {
-            return res
-              .status(404)
-              .json({ check: false, msg: "Bạn không có quyền đăng ký" });
-          }
-        }
-      });
-    }
-  } else {
-    next();
+  const { role } = req.body;
+  if (role !== "admin" && role !== "staff") return next();
+
+  if (!req.headers.authorization) {
+    return res.status(403).json({ check: false, msg: "Bạn không có quyền đăng ký" });
   }
+
+  const token = req.headers.authorization.split(" ")[1];
+  jwt.verify(token, JWT_SECRET, (err, decoded) => {
+    if (err || !decoded) {
+      return res.status(404).json({ check: false, msg: "Bạn không có quyền đăng ký" });
+    }
+    if (decoded.data === otpIndex) {
+      otpIndex++;
+      next();
+    } else {
+      return res.status(404).json({ check: false, msg: "Mã xác thực không đúng" });
+    }
+  });
 };
+
+// ─── Mail handlers ────────────────────────────────────────────────────────────
+
+const sendCheer = (req, res) =>
+  dispatchMail(
+    {
+      from: "BK English Center", to: req.query.to,
+      subject: "Tuyên dương",
+      html: `<b>Chào bạn!</b><br/><p>Cảm ơn vì đã đồng hành cùng chúng tôi trong suốt thời gian qua.</p><p>Thật tốt khi được làm việc chung với bạn!</p>`,
+    },
+    "Gửi email tuyên dương", res.user.id, res
+  );
+
+const sendPay = (req, res) =>
+  dispatchMail(
+    {
+      from: "BK English Center", to: req.query.to,
+      subject: "Đóng tiền học phí",
+      html: `<b>Chào bạn!</b><br/><p>Sau khi kiểm tra, chúng tôi thấy bạn chưa đóng tiền học phí. Hãy đến trung tâm gần nhất để thanh toán.</p>`,
+    },
+    "Gửi thông báo đóng học phí", res.user.id, res
+  );
+
+const sendSalary = (req, res) =>
+  dispatchMail(
+    {
+      from: "BK English Center", to: req.query.to,
+      subject: "Nhận lương",
+      html: `<b>Chào bạn!</b><br/><p>Bạn đã có lương. Hãy đến trung tâm gần nhất để nhận.</p>`,
+    },
+    "Gửi thông báo nhận lương", res.user.id, res
+  );
+
+const sendPrize = (req, res) =>
+  dispatchMail(
+    {
+      from: "BK English Center", to: req.query.to,
+      subject: "Tuyên dương - Nhận thưởng",
+      html: `<b>Chào bạn!</b><br/><p>Bạn đã nhận được phần thưởng của trung tâm. Hãy đến trung tâm để nhận thưởng.</p>`,
+    },
+    "Gửi thông báo nhận thưởng", res.user.id, res
+  );
+
+const sendWarning = (req, res) =>
+  dispatchMail(
+    {
+      from: "BK English Center", to: req.query.to,
+      subject: "Yêu cầu chấn chỉnh",
+      html: `<b>Chào bạn!</b><br/><p>Hình như bạn đang có dấu hiệu đi xuống trong công việc. Nếu có điều gì cần trao đổi hãy liên hệ ngay với chúng tôi.</p>`,
+    },
+    "Gửi thông báo cảnh cáo", res.user.id, res
+  );
+
+const sendFile = (req, res) =>
+  dispatchMail(
+    {
+      from: "BK English Center", to: req.query.to,
+      subject: "Thông báo đến nhận sách",
+      html: `<b>Chào bạn!</b><br/><p>Tài liệu bạn yêu cầu đã có. Hãy ghé trung tâm để nhận tài liệu.</p>`,
+    },
+    "Gửi thông báo nhận tài liệu", res.user.id, res
+  );
+
 module.exports = {
   requireApiKey,
   createApiKey,

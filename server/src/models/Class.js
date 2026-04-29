@@ -1,86 +1,75 @@
 const pool = require("../config/database");
+
 class Class {
+  // Fix N+1: gộp COUNT vào 1 query duy nhất thay vì query riêng cho từng lớp
   async getClasses() {
-    var res = [];
-    const query = `SELECT schedule,classes.id, classes.name,classes.address,maxStudent,startDate,endDate,maxStudent,courses.name AS courseName,teachers.name AS teacherName FROM classes JOIN courses ON classes.idCourse = courses.id LEFT JOIN teacherjoinclass ON classes.id = teacherjoinclass.idClass LEFT JOIN teachers ON teacherjoinclass.idTeacher=teachers.id`;
+    const query = `
+      SELECT
+        c.id,
+        c.name,
+        c.address,
+        c.maxStudent,
+        c.startDate,
+        c.endDate,
+        c.schedule,
+        co.name AS courseName,
+        t.name  AS teacherName,
+        COUNT(DISTINCT sjc.idStudent) AS countStudent
+      FROM classes c
+      JOIN courses co          ON c.idCourse = co.id
+      LEFT JOIN teacherjoinclass tjc ON c.id = tjc.idClass
+      LEFT JOIN teachers t          ON tjc.idTeacher = t.id
+      LEFT JOIN studentjoinclass sjc ON c.id = sjc.idClass
+      GROUP BY c.id, c.name, c.address, c.maxStudent, c.startDate, c.endDate, c.schedule, co.name, t.name
+    `;
     const [result] = await pool.query(query);
-    res.push(result);
-    if (result && result.length > 0) {
-      await Promise.all(
-        result.map(async (el) => {
-          const query1 = `SELECT COUNT(*) AS countStudent FROM studentjoinclass WHERE idClass=?`;
-          const [result1] = await pool.query(query1, el.id);
-          res.push(result1);
-        })
-      );
-    }
-    return res;
+    return result;
   }
-  // async getClassess() {
-  //   const query = `SELECT classes.id, classes.name FROM classes`;
-  //   const [result] = await pool.query(query);
-  //   return result;
-  // }
+
   async getClass(name) {
-    const query = `SELECT classes.name,classes.address,maxStudent,startDate,endDate,maxStudent,courses.name AS courseName,teachers.name AS teacherName FROM classes JOIN courses ON classes.idCourse = courses.id LEFT JOIN teacherjoinclass ON classes.id = teacherjoinclass.idClass LEFT JOIN teachers ON teacherjoinclass.idTeacher=teachers.id Where classes.name= ?`;
+    const query = `
+      SELECT
+        c.name,
+        c.address,
+        c.maxStudent,
+        c.startDate,
+        c.endDate,
+        c.schedule,
+        co.name AS courseName,
+        t.name  AS teacherName
+      FROM classes c
+      JOIN courses co               ON c.idCourse = co.id
+      LEFT JOIN teacherjoinclass tjc ON c.id = tjc.idClass
+      LEFT JOIN teachers t           ON tjc.idTeacher = t.id
+      WHERE c.name = ?
+    `;
     const [result] = await pool.query(query, [name]);
     return result;
   }
-  async addClass(
-    name,
-    idCourse,
-    startDate,
-    endDate,
-    maxStudent,
-    address,
-    schedule
-  ) {
-    const query1 = `SELECT * FROM classes WHERE name=?`;
-    const [result1] = await pool.query(query1, [name]);
-    if (result1.length == 0) {
-      const query = `INSERT INTO classes(name,idCourse,startDate,endDate,maxStudent,address,schedule) VALUE (?,?, ?, ?, ?, ?, ?)`;
-      // const query = `INSERT INTO maxStudent,startDate,endDate,maxStudent,courses.name AS courseName,teachers.name AS teacherName FROM classes JOIN courses ON classes.idCourse = courses.id LEFT JOIN teacherjoinclass ON classes.id = teacherjoinclass.idClass LEFT JOIN teachers ON teacherjoinclass.idTeacher=teachers.id`;
-      const [result] = await pool.query(query, [
-        name,
-        idCourse,
-        new Date(startDate),
-        new Date(endDate),
-        maxStudent,
-        address,
-        schedule,
-      ]);
-      return result;
-    }
-    return null;
+
+  async addClass(name, idCourse, startDate, endDate, maxStudent, address, schedule) {
+    const [existing] = await pool.query("SELECT id FROM classes WHERE name = ?", [name]);
+    if (existing.length > 0) return null;
+
+    const [result] = await pool.query(
+      `INSERT INTO classes (name, idCourse, startDate, endDate, maxStudent, address, schedule) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [name, idCourse, new Date(startDate), new Date(endDate), maxStudent, address, schedule]
+    );
+    return result;
   }
-  async updateClass(
-    name,
-    idCourse,
-    startDate,
-    endDate,
-    maxStudent,
-    address,
-    schedule,
-    oldname
-  ) {
-    const query = `UPDATE classes SET name = ?,idCourse=?, startDate=?, endDate=?, maxStudent=?, address=?, schedule=? WHERE name = ?`;
-    const [result] = await pool.query(query, [
-      name,
-      idCourse,
-      new Date(startDate),
-      new Date(endDate),
-      maxStudent,
-      address,
-      schedule,
-      oldname,
-    ]);
-    if (result.affectedRows == 0) return false;
-    return true;
+
+  async updateClass(name, idCourse, startDate, endDate, maxStudent, address, schedule, oldname) {
+    const [result] = await pool.query(
+      `UPDATE classes SET name = ?, idCourse = ?, startDate = ?, endDate = ?, maxStudent = ?, address = ?, schedule = ? WHERE name = ?`,
+      [name, idCourse, new Date(startDate), new Date(endDate), maxStudent, address, schedule, oldname]
+    );
+    return result.affectedRows > 0;
   }
+
   async removeClass(name) {
-    const query = `DELETE FROM classes WHERE name = ?`;
-    const [result] = await pool.query(query, [name]);
+    const [result] = await pool.query("DELETE FROM classes WHERE name = ?", [name]);
     return result;
   }
 }
+
 module.exports = new Class();

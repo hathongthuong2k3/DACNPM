@@ -1,4 +1,3 @@
-const { token } = require("morgan");
 const Student = require("../models/Student");
 
 class StudentController {

@@ -1,95 +1,9 @@
-// var tableData = [
-//   {
-//     name: "Thái Ngọc Rạng",
-//     gender: "Nam",
-//     birthYear: new Date(2003, 0, 1),
-//     address: "KTX Khu A, Dĩ An, Bình Dương",
-//     phoneNumber: "0912345678",
-//     email: "rangthai@gmail.com",
-//     course: "IELTS 1",
-//     dates: 11,
-//     teacherName: "Nguyễn Đức Tùng",
-//     status: 0,
-//     listening: 1.0,
-//     speaking: 2.0,
-//     reading: 3.0,
-//     writing: 4.0,
-//     payClass: "IELTS1",
-//     payCash: 2000000,
-//     payStatus: 0,
-//     prizeClass: "",
-//     prizeCash: 0,
-//     prizeStatus: 0,
-//     rate: 2,
-//     bookClass: "IELTS1",
-//     bookName: "Cambridge",
-//     bookType: "Sách",
-//     bookStatus: -1,
-//     bookNums: 1,
-//   },
-//   {
-//     name: "Nguyễn Thị Hằng",
-//     gender: "Nữ",
-//     birthYear: new Date(1995, 0, 1),
-//     address: "123 Main Street, Hanoi",
-//     phoneNumber: "0987654321",
-//     email: "hangnguyen@gmail.com",
-//     course: "TOEFL Prep",
-//     dates: 10,
-//     teacherName: "Nguyễn Đức Hải",
-//     status: 1,
-//     listening: 1.0,
-//     speaking: 5.0,
-//     reading: 3.0,
-//     writing: 4.0,
-//     payClass: "TOEIC",
-//     payCash: 3000000,
-//     payStatus: 0,
-//     prizeClass: "TOEIC",
-//     prizeCash: 2000000,
-//     prizeStatus: 0,
-//     rate: 5,
-//     bookClass: "TOEIC",
-//     bookName: "Nhập môn TOEIC",
-//     bookType: "Tài liệu giấy",
-//     bookStatus: 0,
-//     bookNums: 2,
-//   },
-//   {
-//     name: "Lê Văn Hoàng",
-//     gender: "Nam",
-//     birthYear: new Date(2000, 0, 1),
-//     address: "456 Elm Street, Ho Chi Minh City",
-//     phoneNumber: "0123456789",
-//     email: "hoangle@gmail.com",
-//     course: "GRE Math",
-//     dates: 0,
-//     teacherName: "Nguyễn Phan Anh",
-//     status: -1,
-//     listening: 1.0,
-//     speaking: 2.0,
-//     reading: 9.0,
-//     writing: 8.0,
-//     payClass: "IELTS2",
-//     payCash: 3000000,
-//     payStatus: 1,
-//     prizeClass: "",
-//     prizeCash: 0,
-//     prizeStatus: 0,
-//     rate: 3,
-//     bookClass: "IELTS2",
-//     bookName: "IELTS Junior",
-//     bookType: "Tài liệu giấy",
-//     bookStatus: 1,
-//     bookNums: 3,
-//   },
-// ];
 var tableData = [];
 var teacher = [];
 var temp = [];
 $.ajax({
   type: "get",
-  url: "http://localhost:3000/teachers",
+  url: API_URL + "/teachers",
   headers: {
     Authorization: "Bearer " + localStorage.getItem("apitoken"),
   },
@@ -100,7 +14,7 @@ $.ajax({
 });
 $.ajax({
   type: "get",
-  url: "http://localhost:3000/teacherjoinclasses",
+  url: API_URL + "/teacherjoinclasses",
   headers: {
     Authorization: "Bearer " + localStorage.getItem("apitoken"),
   },
@@ -117,7 +31,7 @@ function loadData() {
   var str = "";
   $.ajax({
     type: "get",
-    url: "http://localhost:3000/files",
+    url: API_URL + "/files",
     headers: {
       Authorization: "Bearer " + localStorage.getItem("apitoken"),
     },
@@ -167,11 +81,11 @@ function loadData() {
                 <td class="px-6 py-4">
                 `;
         if (el["fileStatus"] == -1) {
-          str += "Chưa có sẵn";
+          str += i18n.t('status.not_available');
         } else if (el["fileStatus"] == 0) {
-          str += "Đã có";
+          str += i18n.t('status.available');
         } else if (el["fileStatus"] == 1) {
-          str += "Đã nhận";
+          str += i18n.t('status.received');
         }
         str +=
           `
@@ -195,7 +109,7 @@ function loadData() {
                             d="M15 1.943v12.114a1 1 0 0 1-1.581.814L8 11V5l5.419-3.871A1 1 0 0 1 15 1.943ZM7 4H2a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2v5a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2V4ZM4 17v-5h1v5H4ZM16 5.183v5.634a2.984 2.984 0 0 0 0-5.634Z" />
                     </svg>
                     <div id="notification" role="tooltip" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium text-white transition-opacity duration-300 bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700">
-        Thông báo nhận lương
+        ` + i18n.t('action.notify_salary') + `
         <div class="tooltip-arrow" data-popper-arrow></div>
                 </button>
             <button type="button" data-tooltip-target="update"
@@ -211,7 +125,7 @@ function loadData() {
                         d="M13.243 3.2 7.359 9.081a.5.5 0 0 0-.136.256L6.51 12.9a.5.5 0 0 0 .59.59l3.566-.713a.5.5 0 0 0 .255-.136L16.8 6.757 13.243 3.2Z" />
                 </svg>
                 <div id="update" role="tooltip" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium text-white transition-opacity duration-300 bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700">
-        Chỉnh sửa
+        ` + i18n.t('action.edit') + `
         <div class="tooltip-arrow" data-popper-arrow></div>
             </button>
             <button type="button" data-tooltip-target="delete"
@@ -222,7 +136,7 @@ function loadData() {
             <path d="M17 4h-4V2a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v2H1a1 1 0 0 0 0 2h1v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6h1a1 1 0 1 0 0-2ZM7 2h4v2H7V2Zm1 14a1 1 0 1 1-2 0V8a1 1 0 0 1 2 0v8Zm4 0a1 1 0 0 1-2 0V8a1 1 0 0 1 2 0v8Z"/>
           </svg>
           <div id="delete" role="tooltip" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium text-white transition-opacity duration-300 bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700">
-            Xóa
+            ` + i18n.t('action.delete') + `
             <div class="tooltip-arrow" data-popper-arrow></div>
                     </button>
                 </td>
@@ -253,18 +167,17 @@ function loadStudentModal() {
             <div>
                 <div class="gap-6 mb-6">
                     <label for="full_name"
-                        class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Họ và tên</label>
+                        class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.full_name') + `</label>
                     <input disabled type="text" id="full_name"
                         class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
-                        placeholder="Nguyễn Văn A" value="` +
+                        placeholder=\"${i18n.t('placeholder.person_name')}\" value="` +
       tableData[id]["name"] +
       `" required>
                 </div>
             </div>
             <div class="grid gap-6 mb-6 md:grid-cols-2">
                 <div>
-                    <label for="dob" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Năm
-                        sinh</label>
+                    <label for="dob" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.dob') + `</label>
                     <input disabled type="date" id="dob"
                         class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                         value=` +
@@ -273,7 +186,7 @@ function loadStudentModal() {
                 </div>
                 <div>
                     <label for="gender"
-                        class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Giới tính</label>
+                        class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.gender') + `</label>
                     <div class="flex">`;
     if (tableData[id]["sex"] === "M") {
       str += `<div class="flex items-center mt-3 mr-4">
@@ -286,7 +199,7 @@ function loadStudentModal() {
                         <input disabled id="inline-2-radio" type="radio" value="F" name="inline-radio-group"
                             class="w-6 h-6 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600">
                         <label for="inline-2-radio"
-                            class="ml-2 text-sm font-medium text-gray-900 dark:text-gray-300">Nữ</label>
+                            class="ml-2 text-sm font-medium text-gray-900 dark:text-gray-300">` + i18n.t('label.female') + `</label>
                     </div>`;
     } else {
       str += `<div class="flex items-center mt-3 mr-4">
@@ -299,7 +212,7 @@ function loadStudentModal() {
                         <input disabled id="inline-2-radio" type="radio" value="F" name="inline-radio-group"
                         checked class="w-6 h-6 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600">
                         <label for="inline-2-radio"
-                            class="ml-2 text-sm font-medium text-gray-900 dark:text-gray-300">Nữ</label>
+                            class="ml-2 text-sm font-medium text-gray-900 dark:text-gray-300">` + i18n.t('label.female') + `</label>
                     </div>`;
     }
     str +=
@@ -310,7 +223,7 @@ function loadStudentModal() {
             <div class="gap-6 mb-6">
                 <div>
                     <label for="address"
-                        class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Địa chỉ</label>
+                        class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.address') + `</label>
                     <input disabled type="text" id="address"
                         class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                         placeholder="" value="` +
@@ -320,8 +233,7 @@ function loadStudentModal() {
             </div>
             <div class="grid gap-6 mb-6 md:grid-cols-2">
                 <div>
-                    <label for="phone" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Số
-                        điện thoại</label>
+                    <label for="phone" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.phone') + `</label>
                     <input disabled type="tel" id="phone"
                         class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                         placeholder="0912345678" value="` +
@@ -329,8 +241,7 @@ function loadStudentModal() {
       `"pattern="[0-9]{10}" required>
                 </div>
                 <div>
-                    <label for="email" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Địa
-                        chỉ email</label>
+                    <label for="email" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.email') + `</label>
                     <input disabled type="email" id="email"
                         class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                         placeholder="nguyenvana@company.com" value="` +
@@ -354,7 +265,7 @@ function loadStudentModal() {
                     class="w-full closeBtn inline-flex items-center justify-center p-0.5 mb-2 mr-2 overflow-hidden text-sm font-medium text-gray-900 rounded-lg group bg-gradient-to-br from-pink-500 to-orange-400 group-hover:from-pink-500 group-hover:to-orange-400 hover:text-white dark:text-white focus:ring-4 focus:outline-none focus:ring-pink-200 dark:focus:ring-pink-800" style="margin-top:13vh">
                     <span
                         class="w-full px-5 py-2.5 transition-all ease-in duration-75 bg-white dark:bg-gray-900 rounded-md group-hover:bg-opacity-0">
-                        Hủy
+                        ` + i18n.t('action.cancel') + `
                     </span>
                 </button>
             </div></div>`;
@@ -380,21 +291,19 @@ function addWarn() {
     e.preventDefault();
     var id = $(this).attr("data-id");
     Swal.fire({
-      title: "Bạn chắc chứ?",
+      title: i18n.t('confirm.title'),
       text:
-        "Bạn đang gửi thông báo cho " +
-        tableData[id]["name"] +
-        " đến nhận sách?",
+        i18n.t('confirm.notify_book', {name: tableData[id]["name"]}),
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#3085d6",
       cancelButtonColor: "#d33",
-      confirmButtonText: "Xác nhận",
+      confirmButtonText: i18n.t('action.confirm'),
     }).then((result) => {
       if (result.isConfirmed) {
         $.ajax({
           type: "get",
-          url: "http://localhost:3000/sendFile",
+          url: API_URL + "/sendFile",
           headers: {
             Authorization: "Bearer " + localStorage.getItem("apitoken"),
           },
@@ -405,7 +314,7 @@ function addWarn() {
           success: function (res) {
             Toast.fire({
               icon: "success",
-              title: tableData[id]["name"] + " đã được gửi thông báo",
+              title: i18n.t('outcome.notified_ok', {name: tableData[id]["name"]}),
             });
           },
         });
@@ -424,9 +333,9 @@ function addModal() {
                 <div class="grid gap-6 mb-6 md:grid-cols-3">
                     <div>
                         <label for="namePay"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Họ và tên</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.full_name') + `</label>
                             <select id="namePay" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
-                            <option selected>Chọn giảng viên</option>`;
+                            <option selected>` + i18n.t('select.teacher') + `</option>`;
     teacher.forEach((el) => {
       if (el.status !== 1) {
         str += `<option value=` + el.idTeacher + `>` + el.name + `</option>`;
@@ -438,9 +347,9 @@ function addModal() {
                     </div>
                     <div>
                         <label for="classPay"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Lớp</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.class') + `</label>
                             <select id="classPay" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
-                            <option selected>Chọn lớp học</option>`;
+                            <option selected>` + i18n.t('select.class_alt') + `</option>`;
     teacher.forEach((el) => {
       if (el.status !== 1) {
         str += `<option value=` + el.idClass + `>` + el.className + `</option>`;
@@ -452,29 +361,29 @@ function addModal() {
                     </div>
                     <div>
                         <label for="pay"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Tài liệu</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.document') + `</label>
                         <input type="text" id="pay"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Cambridge" required>
                     </div>
                     <div>
                         <label for="bookType"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Loại tài liệu</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.doc_type') + `</label>
                         <input type="text" id="bookType"
-                            class=" bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Sách" required>
+                            class=" bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" ${i18n.t('placeholder.book')} required>
                     </div>
                     <div>
                         <label for="bookNums"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Số lượng</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.quantity') + `</label>
                         <input type="text" id="bookNums"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="1" required>
                     </div>
                     <div>
-                    <label for="bookStatus" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Trạng thái</label>
+                    <label for="bookStatus" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.status') + `</label>
                     <select id="bookStatus" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required>
-                      <option value="" selected>Chọn trạng thái</option>
-                      <option value="-1">Chưa có sẵn</option>
-                      <option value="0">Đã có</option>
-                      <option value="1">Đã nhận</option>
+                      <option value="" selected>` + i18n.t('select.status') + `</option>
+                      <option value="-1">` + i18n.t('status.not_available') + `</option>
+                      <option value="0">` + i18n.t('status.available') + `</option>
+                      <option value="1">` + i18n.t('status.received') + `</option>
                     </select>
                     </div>
                 </div>    
@@ -485,14 +394,14 @@ function addModal() {
                     class="closeBtn inline-flex items-center justify-center p-0.5 mb-2 mr-2 overflow-hidden text-sm font-medium text-gray-900 rounded-lg group bg-gradient-to-br from-pink-500 to-orange-400 group-hover:from-pink-500 group-hover:to-orange-400 hover:text-white dark:text-white focus:ring-4 focus:outline-none focus:ring-pink-200 dark:focus:ring-pink-800">
                     <span
                         class="w-full px-5 py-2.5 transition-all ease-in duration-75 bg-white dark:bg-gray-900 rounded-md group-hover:bg-opacity-0">
-                        Hủy
+                        ` + i18n.t('action.cancel') + `
                     </span>
                 </button>
                 <button form="form" type="submit"
                     class="submitAddBtn inline-flex items-center justify-center p-0.5 mb-2 mr-2 overflow-hidden text-sm font-medium text-gray-900 rounded-lg group bg-gradient-to-br from-teal-300 to-lime-300 group-hover:from-teal-300 group-hover:to-lime-300 dark:text-white dark:hover:text-gray-900 focus:ring-4 focus:outline-none focus:ring-lime-200 dark:focus:ring-lime-800 hover:text-white">
                     <span
                         class="w-full px-5 py-2.5 transition-all ease-in duration-75 bg-white dark:bg-gray-900 rounded-md group-hover:bg-opacity-0">
-                        Thêm
+                        ` + i18n.t('action.add') + `
                     </span>
                 </button>
                 </div>
@@ -531,37 +440,37 @@ function addBook() {
     if (!name || name == "") {
       Toast.fire({
         icon: "error",
-        title: "Vui lòng chọn tên giảng viên",
+        title: i18n.t('validate.select_teacher'),
       });
     } else if (bookName == "") {
       Toast.fire({
         icon: "error",
-        title: "Vui lòng nhập tên sách",
+        title: i18n.t('validate.enter_book'),
       });
     } else if (bookClass == "") {
       Toast.fire({
         icon: "error",
-        title: "Vui lòng chọn lớp",
+        title: i18n.t('validate.select_class'),
       });
     } else if (bookNums == "") {
       Toast.fire({
         icon: "error",
-        title: "Vui lòng chọn số lượng",
+        title: i18n.t('validate.select_qty'),
       });
     } else if (bookStatus == "") {
       Toast.fire({
         icon: "error",
-        title: "Vui lòng chọn trạng thái",
+        title: i18n.t('validate.select_status'),
       });
     } else if (name === bookClass) {
       Toast.fire({
         icon: "error",
-        title: "Vui lòng chọn trạng thái",
+        title: i18n.t('validate.select_status'),
       });
     } else {
       $.ajax({
         type: "post",
-        url: "http://localhost:3000/files/file",
+        url: API_URL + "/files/file",
         headers: {
           Authorization: "Bearer " + localStorage.getItem("apitoken"),
         },
@@ -577,7 +486,7 @@ function addBook() {
         success: function (res) {
           Toast.fire({
             icon: "success",
-            title: "Thêm thành công",
+            title: i18n.t('toast.add_ok'),
           }).then(() => {
             $(".editModal").removeClass("opacity-100");
             $(".editModal").addClass("invisible opacity-0");
@@ -619,17 +528,17 @@ function editModal() {
                 <div class="grid gap-6 mb-6 md:grid-cols-3">
                     <div>
                         <label for="namePay"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Họ và tên</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.full_name') + `</label>
                         <input type="text" id="namePay" disabled
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
-                            placeholder="Nguyễn Văn A" value="` +
+                            placeholder=\"${i18n.t('placeholder.person_name')}\" value="` +
       temp[id]["TeacherName"] +
       `"
                             required>
                     </div>
                     <div>
                         <label for="classPay"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Lớp</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.class') + `</label>
                         <input type="text" id="classPay" disabled
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                             placeholder="IELTS 1" value="` +
@@ -638,7 +547,7 @@ function editModal() {
                     </div>
                     <div>
                         <label for="pay"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Tài liệu</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.document') + `</label>
                         <input type="text" id="pay"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="` +
       temp[id]["fileName"] +
@@ -646,7 +555,7 @@ function editModal() {
                     </div>
                     <div>
                         <label for="bookType"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Loại tài liệu</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.doc_type') + `</label>
                         <input type="text" id="bookType"
                             class=" bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="` +
       temp[id]["filetype"] +
@@ -654,32 +563,32 @@ function editModal() {
                     </div>
                     <div>
                         <label for="bookNums"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Số lượng</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.quantity') + `</label>
                         <input type="text" id="bookNums"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="` +
       temp[id]["fileAmount"] +
       `" required>
                     </div>
                     <div>
-                    <label for="bookStatus" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Trạng thái</label>
+                    <label for="bookStatus" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.status') + `</label>
                     <select id="bookStatus" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required>
-                      <option value="">Chọn trạng thái</option>
+                      <option value="">` + i18n.t('select.status') + `</option>
                       <option value="-1"`;
     if (temp[id]["fileStatus"] == -1) {
       str += "selected";
     }
-    str += `>Chưa có sẵn</option>
+    str += `>` + i18n.t('status.not_available') + `</option>
                       <option value="0"`;
     if (temp[id]["fileStatus"] == 0) {
       str += "selected";
     }
-    str += `>Đã có</option>
+    str += `>` + i18n.t('status.available') + `</option>
                       <option value="1"`;
     if (temp[id]["fileStatus"] == 1) {
       str += "selected";
     }
     str +=
-      `>Đã nhận</option>
+      `>` + i18n.t('status.received') + `</option>
                     </select>
                     </div>
                 </div>    
@@ -690,7 +599,7 @@ function editModal() {
                     class="closeBtn inline-flex items-center justify-center p-0.5 mb-2 mr-2 overflow-hidden text-sm font-medium text-gray-900 rounded-lg group bg-gradient-to-br from-pink-500 to-orange-400 group-hover:from-pink-500 group-hover:to-orange-400 hover:text-white dark:text-white focus:ring-4 focus:outline-none focus:ring-pink-200 dark:focus:ring-pink-800">
                     <span
                         class="w-full px-5 py-2.5 transition-all ease-in duration-75 bg-white dark:bg-gray-900 rounded-md group-hover:bg-opacity-0">
-                        Hủy
+                        ` + i18n.t('action.cancel') + `
                     </span>
                 </button>
                 <button form="form" type="submit" data-id=` +
@@ -699,7 +608,7 @@ function editModal() {
                     class="submitEditBtn inline-flex items-center justify-center p-0.5 mb-2 mr-2 overflow-hidden text-sm font-medium text-gray-900 rounded-lg group bg-gradient-to-br from-teal-300 to-lime-300 group-hover:from-teal-300 group-hover:to-lime-300 dark:text-white dark:hover:text-gray-900 focus:ring-4 focus:outline-none focus:ring-lime-200 dark:focus:ring-lime-800 hover:text-white">
                     <span
                         class="w-full px-5 py-2.5 transition-all ease-in duration-75 bg-white dark:bg-gray-900 rounded-md group-hover:bg-opacity-0">
-                        Thay đổi
+                        ` + i18n.t('action.change') + `
                     </span>
                 </button>
                 </div>
@@ -734,18 +643,18 @@ function editBook(id) {
     var bookNums = $("#bookNums").val();
     var status = $("#bookStatus").val();
     Swal.fire({
-      title: "Bạn chắc chứ?",
-      text: "Bạn đang chỉnh sửa thông tin của " + temp[id]["TeacherName"],
+      title: i18n.t('confirm.title'),
+      text: i18n.t('confirm.editing', {name: temp[id]["TeacherName"]}),
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#3085d6",
       cancelButtonColor: "#d33",
-      confirmButtonText: "Xác nhận",
+      confirmButtonText: i18n.t('action.confirm'),
     }).then((result) => {
       if (result.isConfirmed) {
         $.ajax({
           type: "patch",
-          url: "http://localhost:3000/files/file",
+          url: API_URL + "/files/file",
           headers: {
             Authorization: "Bearer " + localStorage.getItem("apitoken"),
           },
@@ -760,7 +669,7 @@ function editBook(id) {
           success: function (res) {
             Toast.fire({
               icon: "success",
-              title: "Chỉnh sửa thành công",
+              title: i18n.t('toast.edit_ok'),
             }).then(() => {
               $(".editModal").removeClass("opacity-100");
               $(".editModal").addClass("invisible opacity-0");
@@ -795,18 +704,18 @@ function deleteModal() {
     e.preventDefault();
     var id = $(this).attr("data-id");
     Swal.fire({
-      title: "Bạn chắc chứ?",
-      text: "Bạn đang xóa thông tin của " + tableData[id]["name"],
+      title: i18n.t('confirm.title'),
+      text: i18n.t('confirm.deleting', {name: tableData[id]["name"]}),
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#3085d6",
       cancelButtonColor: "#d33",
-      confirmButtonText: "Xác nhận",
+      confirmButtonText: i18n.t('action.confirm'),
     }).then((result) => {
       if (result.isConfirmed) {
         Toast.fire({
           icon: "success",
-          title: "Xóa thành công",
+          title: i18n.t('toast.delete_ok'),
         }).then(() => {
           tableData.splice(id, 1);
           loadData();

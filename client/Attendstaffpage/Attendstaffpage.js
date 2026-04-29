@@ -1,52 +1,8 @@
-// var tableData = [
-//   {
-//     name: "Thái Ngọc Rạng",
-//     gender: "Nam",
-//     birthYear: new Date(2003, 0, 1),
-//     address: "KTX Khu A, Dĩ An, Bình Dương",
-//     phoneNumber: "0912345678",
-//     email: "rangthai@gmail.com",
-//     course: "IELTS 1",
-//     dates: 11,
-//     teacherName: "Nguyễn Đức Tùng",
-//     status: 0,
-//     month: 10,
-//     year: 2023,
-//   },
-//   {
-//     name: "Nguyễn Thị Hằng",
-//     gender: "Nữ",
-//     birthYear: new Date(1995, 0, 1),
-//     address: "123 Main Street, Hanoi",
-//     phoneNumber: "0987654321",
-//     email: "hangnguyen@gmail.com",
-//     course: "TOEFL Prep",
-//     dates: 10,
-//     teacherName: "Nguyễn Đức Hải",
-//     status: 1,
-//     month: 11,
-//     year: 2023,
-//   },
-//   {
-//     name: "Lê Văn Hoàng",
-//     gender: "Nam",
-//     birthYear: new Date(2000, 0, 1),
-//     address: "456 Elm Street, Ho Chi Minh City",
-//     phoneNumber: "0123456789",
-//     email: "hoangle@gmail.com",
-//     course: "GRE Math",
-//     dates: 0,
-//     teacherName: "Nguyễn Phan Anh",
-//     status: -1,
-//     month: 11,
-//     year: 2023,
-//   },
-// ];
 var tableData = [];
 var temp = [];
 $.ajax({
   type: "get",
-  url: "http://localhost:3000/staffs/staff",
+  url: API_URL + "/staffs/staff",
   headers: {
     Authorization: "Bearer " + localStorage.getItem("apitoken"),
   },
@@ -74,7 +30,7 @@ function loadData() {
   var str = "";
   $.ajax({
     type: "get",
-    url: "http://localhost:3000/staffs/showtimekeeping",
+    url: API_URL + "/staffs/showtimekeeping",
     headers: {
       Authorization: "Bearer " + localStorage.getItem("apitoken"),
     },
@@ -124,7 +80,7 @@ function loadData() {
                         stroke-width="2" d="M1 5.917 5.724 10.5 15 1.5" />
                 </svg>
                 <div id="attend" role="tooltip" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium text-white transition-opacity duration-300 bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700">
-        Điểm danh
+        ` + i18n.t('action.mark') + `
         <div class="tooltip-arrow" data-popper-arrow></div>
     </div>
             </button>
@@ -139,7 +95,7 @@ function loadData() {
                     priority_high
                 </span>
                 <div id="warning" role="tooltip" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium text-white transition-opacity duration-300 bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700">
-        Cảnh cáo
+        ` + i18n.t('action.warn') + `
         <div class="tooltip-arrow" data-popper-arrow></div>
             </button>
             <button data-tooltip-target="update" type="button"
@@ -155,7 +111,7 @@ function loadData() {
                             d="M13.243 3.2 7.359 9.081a.5.5 0 0 0-.136.256L6.51 12.9a.5.5 0 0 0 .59.59l3.566-.713a.5.5 0 0 0 .255-.136L16.8 6.757 13.243 3.2Z" />
                     </svg>
                     <div id="update" role="tooltip" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium text-white transition-opacity duration-300 bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700">
-        Chỉnh sửa
+        ` + i18n.t('action.edit') + `
         <div class="tooltip-arrow" data-popper-arrow></div>
                 </button>
         </td>
@@ -170,7 +126,7 @@ function loadData() {
 
         $.ajax({
           type: "get",
-          url: "http://localhost:3000/staffs/timekeeping",
+          url: API_URL + "/staffs/timekeeping",
           headers: {
             Authorization: "Bearer " + localStorage.getItem("apitoken"),
           },
@@ -189,18 +145,17 @@ function loadData() {
                 <div>
                     <div class="gap-6 mb-6">
                         <label for="full_name"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Họ và tên</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.full_name') + `</label>
                         <input disabled type="text" id="full_name"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
-                            placeholder="Nguyễn Văn A" value="` +
+                            placeholder=\"${i18n.t('placeholder.person_name')}\" value="` +
               res.data[0]["name"] +
               `" required>
                     </div>
                 </div>
                 <div class="grid gap-6 mb-6 md:grid-cols-2">
                     <div>
-                        <label for="dob" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Năm
-                            sinh</label>
+                        <label for="dob" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.dob') + `</label>
                         <input disabled type="date" id="dob"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                             value=` +
@@ -209,7 +164,7 @@ function loadData() {
                     </div>
                     <div>
                         <label for="gender"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Giới tính</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.gender') + `</label>
                         <div class="flex">`;
             if (res.data[0]["sex"] === "M") {
               str += `<div class="flex items-center mt-3 mr-4">
@@ -222,7 +177,7 @@ function loadData() {
                             <input disabled id="inline-2-radio" type="radio" value="F" name="inline-radio-group"
                                 class="w-6 h-6 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600">
                             <label for="inline-2-radio"
-                                class="ml-2 text-sm font-medium text-gray-900 dark:text-gray-300">Nữ</label>
+                                class="ml-2 text-sm font-medium text-gray-900 dark:text-gray-300">` + i18n.t('label.female') + `</label>
                         </div>`;
             } else {
               str += `<div class="flex items-center mt-3 mr-4">
@@ -235,7 +190,7 @@ function loadData() {
                             <input disabled id="inline-2-radio" type="radio" value="F" name="inline-radio-group"
                             checked class="w-6 h-6 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600">
                             <label for="inline-2-radio"
-                                class="ml-2 text-sm font-medium text-gray-900 dark:text-gray-300">Nữ</label>
+                                class="ml-2 text-sm font-medium text-gray-900 dark:text-gray-300">` + i18n.t('label.female') + `</label>
                         </div>`;
             }
             str +=
@@ -246,7 +201,7 @@ function loadData() {
                 <div class="gap-6 mb-6">
                     <div>
                         <label for="address"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Địa chỉ</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.address') + `</label>
                         <input disabled type="text" id="address"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                             placeholder="" value="` +
@@ -256,8 +211,7 @@ function loadData() {
                 </div>
                 <div class="grid gap-6 mb-6 md:grid-cols-2">
                     <div>
-                        <label for="phone" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Số
-                            điện thoại</label>
+                        <label for="phone" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.phone') + `</label>
                         <input disabled type="tel" id="phone"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                             placeholder="0912345678" value="` +
@@ -265,8 +219,7 @@ function loadData() {
               `"pattern="[0-9]{10}" required>
                     </div>
                     <div>
-                        <label for="email" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Địa
-                            chỉ email</label>
+                        <label for="email" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.email') + `</label>
                         <input disabled type="email" id="email"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                             placeholder="nguyenvana@company.com" value="` +
@@ -291,7 +244,7 @@ function loadData() {
                         class="w-full closeBtn inline-flex items-center justify-center p-0.5 mb-2 mr-2 overflow-hidden text-sm font-medium text-gray-900 rounded-lg group bg-gradient-to-br from-pink-500 to-orange-400 group-hover:from-pink-500 group-hover:to-orange-400 hover:text-white dark:text-white focus:ring-4 focus:outline-none focus:ring-pink-200 dark:focus:ring-pink-800" style="margin-top:20vh">
                         <span
                             class="w-full px-5 py-2.5 transition-all ease-in duration-75 bg-white dark:bg-gray-900 rounded-md group-hover:bg-opacity-0">
-                            Hủy
+                            ` + i18n.t('action.cancel') + `
                         </span>
                     </button>
         </div>
@@ -332,18 +285,18 @@ function addCheck() {
     var id = $(this).attr("data-id");
     var now = new Date();
     Swal.fire({
-      title: "Bạn chắc chứ?",
-      text: "Bạn đang điểm danh cho " + temp[id]["name"],
+      title: i18n.t('confirm.title'),
+      text: i18n.t('confirm.marking', {name: temp[id]["name"]}),
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#3085d6",
       cancelButtonColor: "#d33",
-      confirmButtonText: "Xác nhận",
+      confirmButtonText: i18n.t('action.confirm'),
     }).then((result) => {
       if (result.isConfirmed) {
         $.ajax({
           type: "patch",
-          url: "http://localhost:3000/staffs/timekeeping",
+          url: API_URL + "/staffs/timekeeping",
           headers: {
             Authorization: "Bearer " + localStorage.getItem("apitoken"),
           },
@@ -357,7 +310,7 @@ function addCheck() {
           success: function (res) {
             Toast.fire({
               icon: "success",
-              title: temp[id]["name"] + " đã được điểm danh thành công",
+              title: i18n.t('outcome.marked_ok', {name: temp[id]["name"]}),
             }).then(() => {
               loadData();
             });
@@ -365,7 +318,7 @@ function addCheck() {
           error: function (jqXHR, textStatus, errorThrown) {
             Toast.fire({
               icon: "error",
-              title: "Tháng được điểm danh đã quá lâu",
+              title: i18n.t('validate.old_attend'),
             });
           },
         });
@@ -379,18 +332,18 @@ function addWarn() {
     var id = $(this).attr("data-id");
     var email = $(this).attr("data-email");
     Swal.fire({
-      title: "Bạn chắc chứ?",
-      text: "Bạn đang gửi cảnh cáo cho " + tableData[id]["name"],
+      title: i18n.t('confirm.title'),
+      text: i18n.t('confirm.warning_msg', {name: tableData[id]["name"]}),
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#3085d6",
       cancelButtonColor: "#d33",
-      confirmButtonText: "Xác nhận",
+      confirmButtonText: i18n.t('action.confirm'),
     }).then((result) => {
       if (result.isConfirmed) {
         $.ajax({
           type: "get",
-          url: "http://localhost:3000/sendWarning",
+          url: API_URL + "/sendWarning",
           headers: {
             Authorization: "Bearer " + localStorage.getItem("apitoken"),
           },
@@ -401,13 +354,13 @@ function addWarn() {
           success: function (res) {
             Toast.fire({
               icon: "success",
-              title: tableData[id]["name"] + " đã được gửi cảnh cáo",
+              title: i18n.t('outcome.warned_ok', {name: tableData[id]["name"]}),
             });
           },
           error: function (jqXHR, textStatus, errorThrown) {
             Toast.fire({
               icon: "error",
-              title: "Gửi không thành công",
+              title: i18n.t('toast.send_fail'),
             });
           },
         });
@@ -429,17 +382,17 @@ function editModal() {
                 <div class="grid gap-6 mb-6 md:grid-cols-2">
                     <div>
                         <label for="namePay"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Họ và tên</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.full_name') + `</label>
                         <input type="text" id="namePay" disabled
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
-                            placeholder="Nguyễn Văn A" value="` +
+                            placeholder=\"${i18n.t('placeholder.person_name')}\" value="` +
       temp[id]["name"] +
       `"
                             required>
                     </div>
                     <div>
                         <label for="classPay"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Năm</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.year') + `</label>
                         <input type="text" id="classPay"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                             placeholder="IELTS 1" value="` +
@@ -448,7 +401,7 @@ function editModal() {
                     </div>
                     <div>
                         <label for="class"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Tháng</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.month') + `</label>
                         <input type="text" id="class"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                             placeholder="IELTS 1" value="` +
@@ -457,7 +410,7 @@ function editModal() {
                     </div>
                     <div>
                         <label for="pay"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Số buổi</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.sessions') + `</label>
                         <input type="text" id="pay"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="` +
       temp[id]["attendDate"] +
@@ -471,14 +424,14 @@ function editModal() {
                     class="closeBtn inline-flex items-center justify-center p-0.5 mb-2 mr-2 overflow-hidden text-sm font-medium text-gray-900 rounded-lg group bg-gradient-to-br from-pink-500 to-orange-400 group-hover:from-pink-500 group-hover:to-orange-400 hover:text-white dark:text-white focus:ring-4 focus:outline-none focus:ring-pink-200 dark:focus:ring-pink-800">
                     <span
                         class="w-full px-5 py-2.5 transition-all ease-in duration-75 bg-white dark:bg-gray-900 rounded-md group-hover:bg-opacity-0">
-                        Hủy
+                        ` + i18n.t('action.cancel') + `
                     </span>
                 </button>
                 <button form="form" type="submit"
                     class="submitEditBtn inline-flex items-center justify-center p-0.5 mb-2 mr-2 overflow-hidden text-sm font-medium text-gray-900 rounded-lg group bg-gradient-to-br from-teal-300 to-lime-300 group-hover:from-teal-300 group-hover:to-lime-300 dark:text-white dark:hover:text-gray-900 focus:ring-4 focus:outline-none focus:ring-lime-200 dark:focus:ring-lime-800 hover:text-white">
                     <span
                         class="w-full px-5 py-2.5 transition-all ease-in duration-75 bg-white dark:bg-gray-900 rounded-md  group-hover:bg-opacity-0">
-                        Thay đổi
+                        ` + i18n.t('action.change') + `
                     </span>
                 </button>
                 </div>
@@ -511,22 +464,22 @@ function editDate(id) {
     if (dates < 0) {
       Toast.fire({
         icon: "error",
-        title: "Ngày không hợp lệ",
+        title: i18n.t('validate.invalid_date'),
       });
     } else {
       Swal.fire({
-        title: "Bạn chắc chứ?",
-        text: "Bạn đang chỉnh sửa thông tin của " + temp[id]["name"],
+        title: i18n.t('confirm.title'),
+        text: i18n.t('confirm.editing', {name: temp[id]["name"]}),
         icon: "warning",
         showCancelButton: true,
         confirmButtonColor: "#3085d6",
         cancelButtonColor: "#d33",
-        confirmButtonText: "Xác nhận",
+        confirmButtonText: i18n.t('action.confirm'),
       }).then((result) => {
         if (result.isConfirmed) {
           $.ajax({
             type: "patch",
-            url: "http://localhost:3000/staffs/timekeeping",
+            url: API_URL + "/staffs/timekeeping",
             headers: {
               Authorization: "Bearer " + localStorage.getItem("apitoken"),
             },
@@ -540,7 +493,7 @@ function editDate(id) {
             success: function (res) {
               Toast.fire({
                 icon: "success",
-                title: "Chỉnh sửa thành công",
+                title: i18n.t('toast.edit_ok'),
               }).then(() => {
                 $("#editModal").removeClass("opacity-100");
                 $("#editModal").addClass("invisible opacity-0");
@@ -579,9 +532,9 @@ function loadAddData() {
             <form id="addForm">
                 <div class="grid gap-6 mb-6 md:grid-cols-3">
                 <div>
-                <label for="name" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Nhân viên</label>
+                <label for="name" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.staff') + `</label>
                 <select id="name" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
-                <option selected>Chọn nhân viên</option>`;
+                <option selected>` + i18n.t('select.staff') + `</option>`;
     tableData.forEach((el) => {
       str += `<option value=` + el.id + `>` + el.name + `</option>`;
     });
@@ -591,7 +544,7 @@ function loadAddData() {
                 </div>
                     <div>
                         <label for="month"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Tháng</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.month') + `</label>
                         <input type="text" id="month"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                             placeholder="mm"
@@ -599,7 +552,7 @@ function loadAddData() {
                     </div>
                     <div>
                         <label for="year"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Năm</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.year') + `</label>
                         <input type="text" id="year"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                             placeholder="yyyy"
@@ -613,14 +566,14 @@ function loadAddData() {
                     class="closeBtn inline-flex items-center justify-center p-0.5 mb-2 mr-2 overflow-hidden text-sm font-medium text-gray-900 rounded-lg group bg-gradient-to-br from-pink-500 to-orange-400 group-hover:from-pink-500 group-hover:to-orange-400 hover:text-white dark:text-white focus:ring-4 focus:outline-none focus:ring-pink-200 dark:focus:ring-pink-800">
                     <span
                         class="w-full px-5 py-2.5 transition-all ease-in duration-75 bg-white dark:bg-gray-900 rounded-md group-hover:bg-opacity-0">
-                        Hủy
+                        ` + i18n.t('action.cancel') + `
                     </span>
                 </button>
                 <button form="addForm" type="submit"
                     class="submitAddBtn inline-flex items-center justify-center p-0.5 mb-2 mr-2 overflow-hidden text-sm font-medium text-gray-900 rounded-lg group bg-gradient-to-br from-teal-300 to-lime-300 group-hover:from-teal-300 group-hover:to-lime-300 dark:text-white dark:hover:text-gray-900 focus:ring-4 focus:outline-none focus:ring-lime-200 dark:focus:ring-lime-800 hover:text-white">
                     <span
                         class="w-full px-5 py-2.5 transition-all ease-in duration-75 bg-white dark:bg-gray-900 rounded-md group-hover:bg-opacity-0">
-                        Thêm
+                        ` + i18n.t('action.add') + `
                     </span>
                 </button>
             </div>
@@ -654,13 +607,13 @@ function addData() {
     if (name === "" || month === "" || year === "") {
       Toast.fire({
         icon: "error",
-        title: "Vui lòng điền đầy đủ thông tin",
+        title: i18n.t('toast.fill_all'),
       });
       //$(".add").removeClass("hidden");
     } else {
       $.ajax({
         type: "post",
-        url: "http://localhost:3000/staffs/timekeeping",
+        url: API_URL + "/staffs/timekeeping",
         headers: {
           Authorization: "Bearer " + localStorage.getItem("apitoken"),
         },
@@ -673,7 +626,7 @@ function addData() {
         success: function (res) {
           Toast.fire({
             icon: "success",
-            title: "Thêm thành công",
+            title: i18n.t('toast.add_ok'),
           }).then(() => {
             $("#modal").removeClass("opacity-100");
             $("#modal").addClass("invisible opacity-0");

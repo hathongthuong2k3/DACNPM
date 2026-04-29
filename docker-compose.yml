@@ -1,0 +1,96 @@
+# =============================================================
+# Docker Compose -- BK English Center
+# Services: db (MySQL 8) | backend (Express) | frontend (nginx)
+#
+# Quick start:
+#   cp .env.example .env   # fill in secrets
+#   docker compose up --build -d
+#   docker compose logs -f
+# =============================================================
+
+services:
+
+  # ── MySQL 8 ─────────────────────────────────────────────────
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE:      ${DB_NAME:-BKEC}
+      MYSQL_USER:          ${DB_USER:-bkec}
+      MYSQL_PASSWORD:      ${DB_PASSWORD}
+    volumes:
+      # Persist database data across restarts
+      - db_data:/var/lib/mysql
+      # Auto-import schema on first run (only runs when data volume is empty)
+      - ./dacnpm.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+    ports:
+      # Expose only on localhost so DB is not reachable from outside
+      - "127.0.0.1:3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost",
+             "-u", "${DB_USER:-bkec}", "-p${DB_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - internal
+
+  # ── Express API ──────────────────────────────────────────────
+  backend:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+      target: runner
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV:    production
+      DB_HOST:     db        # service name, resolved by Docker DNS
+    depends_on:
+      db:
+        condition: service_healthy
+    # Backend is NOT exposed to the host — nginx proxies to it internally
+    expose:
+      - "3000"
+    networks:
+      - internal
+    # Limit resources to prevent runaway processes
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+        reservations:
+          memory: 128M
+
+  # ── nginx (static frontend + reverse proxy) ──────────────────
+  frontend:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+      target: runner
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - internal
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 128M
+
+# ── Volumes ───────────────────────────────────────────────────
+volumes:
+  db_data:
+    driver: local
+
+# ── Networks ──────────────────────────────────────────────────
+networks:
+  internal:
+    driver: bridge

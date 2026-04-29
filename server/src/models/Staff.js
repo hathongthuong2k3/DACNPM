@@ -146,18 +146,16 @@ class Staff {
     return true;
   }
 
+  // Gộp 3 query tuần tự thành 1 query duy nhất
   async getStat() {
-    var res = [];
-    var query = `SELECT COUNT(*) AS countTeacher FROM teachers`;
-    var [result] = await pool.query(query);
-    res.push(result[0]);
-    query = `SELECT COUNT(*) AS countStudent FROM students`;
-    [result] = await pool.query(query);
-    res.push(result[0]);
-    query = `SELECT COUNT(*) AS countStaff FROM staff`;
-    [result] = await pool.query(query);
-    res.push(result[0]);
-    return res;
+    const query = `
+      SELECT
+        (SELECT COUNT(*) FROM teachers) AS countTeacher,
+        (SELECT COUNT(*) FROM students) AS countStudent,
+        (SELECT COUNT(*) FROM staff)    AS countStaff
+    `;
+    const [result] = await pool.query(query);
+    return result[0];
   }
 }
 module.exports = new Staff();

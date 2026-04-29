@@ -4,7 +4,7 @@ if (!localStorage.getItem("apitoken")) {
   var str = "";
   $.ajax({
     type: "get",
-    url: "http://localhost:3000/studentjoinclasses/student",
+    url: API_URL + "/studentjoinclasses/student",
     headers: {
       Authorization: "Bearer " + localStorage.getItem("apitoken"),
     },
@@ -63,7 +63,7 @@ if (!localStorage.getItem("apitoken")) {
 } else if (localStorage.getItem("role") === "teacher") {
   $.ajax({
     type: "get",
-    url: "http://localhost:3000/teacherjoinclasses/teacher",
+    url: API_URL + "/teacherjoinclasses/teacher",
     headers: {
       Authorization: "Bearer " + localStorage.getItem("apitoken"),
     },

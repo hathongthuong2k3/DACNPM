@@ -157,7 +157,7 @@ function loadData() {
   var id = url.get("id");
   $.ajax({
     type: "get",
-    url: "http://localhost:3000/courses/all",
+    url: API_URL + "/courses/all",
     headers: {
       Authorization: "Bearer " + localStorage.getItem("apitoken"),
     },

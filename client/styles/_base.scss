@@ -1,0 +1,103 @@
+@use 'variables' as *;
+
+// ── CSS Custom Properties (runtime tokens) ───────────────────
+// Cho phép dùng var(--color-primary) trong HTML / JS inline
+:root {
+  --color-primary:       #{$color-primary};
+  --color-primary-dark:  #{$color-primary-dark};
+  --color-primary-light: #{$color-primary-light};
+  --color-accent:        #{$color-accent};
+  --color-accent-dark:   #{$color-accent-dark};
+
+  --color-success:       #{$color-success};
+  --color-success-dark:  #{$color-success-dark};
+  --color-danger:        #{$color-danger};
+  --color-danger-dark:   #{$color-danger-dark};
+  --color-warning:       #{$color-warning};
+  --color-info:          #{$color-info};
+
+  --color-bg:            #{$color-bg};
+  --color-surface:       #{$color-surface};
+  --color-border:        #{$color-border};
+  --color-text:          #{$color-text};
+  --color-text-muted:    #{$color-text-muted};
+
+  --font-family:         #{$font-family};
+  --radius-sm:           #{$radius-sm};
+  --radius-md:           #{$radius-md};
+  --radius-lg:           #{$radius-lg};
+  --shadow-md:           #{$shadow-md};
+  --transition-normal:   #{$transition-normal};
+}
+
+// ── Reset ────────────────────────────────────────────────────
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: $font-family;
+  font-size: $font-size-base;
+  color: $color-text;
+  background-color: $color-bg;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: $color-primary;
+  text-decoration: none;
+  transition: color $transition-fast;
+
+  &:hover { color: $color-primary-dark; }
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+// ── Utility helpers ──────────────────────────────────────────
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.hidden { display: none !important; }
+
+// ── Page wrapper ─────────────────────────────────────────────
+.page-wrapper {
+  max-width: $bp-xl;
+  margin: 0 auto;
+  padding: 0 $space-4;
+
+  @media (min-width: $bp-md) { padding: 0 $space-6; }
+}
+
+// ── Footer ───────────────────────────────────────────────────
+.footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 177px;
+  background-color: $color-primary;
+  color: $color-text-inverse;
+  font-size: $font-size-xl;
+  font-weight: $font-weight-normal;
+  text-align: center;
+}
