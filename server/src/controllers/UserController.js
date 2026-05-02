@@ -21,18 +21,18 @@ class UserController {
     try {
       const { username, userpassword } = req.query;
       if (!validateRequired([
-        [username, "Chưa nhập tài khoản"],
-        [userpassword, "Chưa nhập mật khẩu"],
+        [username, req.t('auth.missingUsername')],
+        [userpassword, req.t('auth.missingPassword')],
       ], res)) return;
 
       const queryResult = await User.getUser(username);
       if (!queryResult) {
-        return res.status(404).json({ check: false, msg: "Tài khoản không tồn tại" });
+        return res.status(404).json({ check: false, msg: req.t('auth.accountNotFound') });
       }
 
       const match = await checkPassword(userpassword, queryResult.password);
       if (!match) {
-        return res.status(401).json({ check: false, msg: "Sai mật khẩu" });
+        return res.status(401).json({ check: false, msg: req.t('auth.wrongPassword') });
       }
 
       return res.json({
@@ -42,7 +42,7 @@ class UserController {
       });
     } catch (error) {
       console.error("Login error:", error);
-      return res.status(500).json({ check: false, msg: "Lỗi máy chủ" });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
 
@@ -51,12 +51,12 @@ class UserController {
     try {
       const queryResult = await User.getInfo(res.user.id, res.user.role);
       if (!queryResult) {
-        return res.status(404).json({ check: false, msg: "Tài khoản không tồn tại" });
+        return res.status(404).json({ check: false, msg: req.t('auth.accountNotFound') });
       }
       return res.json({ check: true, data: queryResult });
     } catch (error) {
       console.error("GetInfo error:", error);
-      return res.status(500).json({ check: false, msg: "Lỗi máy chủ" });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
 
@@ -66,29 +66,29 @@ class UserController {
       const { username, userpassword, name, email, dob, sex, phone, address, role } = req.body;
 
       if (!validateRequired([
-        [username, "Chưa nhập tài khoản"],
-        [userpassword, "Chưa nhập mật khẩu"],
-        [name, "Chưa nhập tên"],
-        [email, "Chưa nhập email"],
-        [dob, "Chưa nhập ngày sinh"],
-        [sex, "Chưa nhập giới tính"],
-        [phone, "Chưa nhập số điện thoại"],
-        [address, "Chưa nhập địa chỉ"],
-        [role, "Không có vai trò"],
+        [username, req.t('auth.missingUsername')],
+        [userpassword, req.t('auth.missingPassword')],
+        [name, req.t('user.missingName')],
+        [email, req.t('user.missingEmail')],
+        [dob, req.t('user.missingDob')],
+        [sex, req.t('user.missingSex')],
+        [phone, req.t('user.missingPhone')],
+        [address, req.t('user.missingAddress')],
+        [role, req.t('user.missingRole')],
       ], res)) return;
 
       const password = await createHash(userpassword);
       const queryResult = await User.addUser(username, password, name, email, dob, sex, phone, address, role);
 
       if (!queryResult) {
-        return res.status(400).json({ check: false, msg: "Tài khoản đã tồn tại" });
+        return res.status(400).json({ check: false, msg: req.t('auth.accountExists') });
       }
 
       await RegisterLog.addRegisterLog(email, Date.now(), username);
       return res.json({ check: true });
     } catch (error) {
       console.error("AddAccount error:", error);
-      return res.status(500).json({ check: false, msg: "Lỗi máy chủ" });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
 
@@ -98,12 +98,12 @@ class UserController {
       const { name, email, dob, sex, phone, address } = req.body;
 
       if (!validateRequired([
-        [name, "Chưa nhập tên"],
-        [email, "Chưa nhập email"],
-        [dob, "Chưa nhập ngày sinh"],
-        [sex, "Chưa nhập giới tính"],
-        [phone, "Chưa nhập số điện thoại"],
-        [address, "Chưa nhập địa chỉ"],
+        [name, req.t('user.missingName')],
+        [email, req.t('user.missingEmail')],
+        [dob, req.t('user.missingDob')],
+        [sex, req.t('user.missingSex')],
+        [phone, req.t('user.missingPhone')],
+        [address, req.t('user.missingAddress')],
       ], res)) return;
 
       // Fix: res.id.role → res.user.role
@@ -113,15 +113,15 @@ class UserController {
 
       if (queryResult) {
         await Log.addLog(res.user.id, "Chỉnh sửa tài khoản", Date.now(), true);
-        return res.json({ check: true, msg: "Thay đổi dữ liệu thành công" });
+        return res.json({ check: true, msg: req.t('user.updateSuccess') });
       } else {
         await Log.addLog(res.user.id, "Chỉnh sửa tài khoản", Date.now(), false);
-        return res.status(400).json({ check: false, msg: "Dữ liệu không đổi" });
+        return res.status(400).json({ check: false, msg: req.t('user.updateNoChange') });
       }
     } catch (error) {
       await Log.addLog(res.user?.id, "Chỉnh sửa tài khoản", Date.now(), false).catch(() => {});
       console.error("ChangeAccount error:", error);
-      return res.status(500).json({ check: false, msg: "Lỗi máy chủ" });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
 }

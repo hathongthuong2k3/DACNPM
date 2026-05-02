@@ -32,7 +32,7 @@ class FileController {
         false
       );
       console.error("Error:", error);
-      return res.status(500).json({ check: false, msg: "Lỗi máy chủ" });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
   async addFile(req, res, next) {
@@ -100,7 +100,7 @@ class FileController {
         false
       );
       console.error("Error:", error);
-      return res.status(500).json({ check: false, msg: "Lỗi máy chủ" });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
   async editFile(req, res, next) {
@@ -130,7 +130,7 @@ class FileController {
           Date.now(),
           false
         );
-        return res.status(400).json({ check: false, msg: "Dữ liệu không đổi" });
+        return res.status(400).json({ check: false, msg: req.t('user.updateNoChange') });
       }
     } catch (error) {
       const result = await Log.addLog(
@@ -140,7 +140,7 @@ class FileController {
         false
       );
       console.error("Error:", error);
-      return res.status(500).json({ check: false, msg: "Lỗi máy chủ" });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
   async removeFile(req, res, next) {
@@ -176,7 +176,7 @@ class FileController {
         false
       );
       console.error("Error:", error);
-      return res.status(500).json({ check: false, msg: "Lỗi máy chủ" });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
 }

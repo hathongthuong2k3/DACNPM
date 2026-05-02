@@ -1,3 +1,25 @@
+# ── Project-specific ─────────────────────────────────────────
+# Environment & secrets (never commit these)
+.env
+.env.*
+!.env.example
+
+# Uploaded files (user-generated content)
+public/uploads/
+uploads/
+
+# SSL certificates
+*.pem
+*.key
+*.crt
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# ── Node.js (standard) ───────────────────────────────────────
 # Logs
 logs
 *.log

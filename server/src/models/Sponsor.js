@@ -1,26 +1,34 @@
-const pool = require('../config/database');
+const prisma = require("../config/prisma");
+
 class Sponsor {
   async getSponsors() {
-    const query = `SELECT * FROM sponsors`;
-    const [result] = await pool.query(query);
-    return result;
+    return prisma.sponsor.findMany();
   }
+
   async addSponsor(name, amount, status) {
-    const query1 = `INSERT INTO sponsors(name,amount,status) VALUE (?,?,?)`;
-    const [result1] = await pool.query(query1, [name, amount, status]);
-    return result1;
+    return prisma.sponsor.create({ data: { name, amount: Number(amount), status } });
   }
+
   async updateSponsor(id, name, amount, status) {
-    const query = `UPDATE sponsors SET name=?,amount=?,status=? WHERE id = ?`;
-    const [result] = await pool.query(query, [name, amount, status, id]);
-    if (result.affectedRows == 0) return false;
-    return true;
+    try {
+      const result = await prisma.sponsor.update({
+        where: { id: Number(id) },
+        data: { name, amount: Number(amount), status, version: { increment: 1 } },
+      });
+      return !!result;
+    } catch {
+      return false;
+    }
   }
+
   async deleteSponsor(id) {
-    const query = `DELETE FROM sponsors WHERE id=?;`;
-    const [result] = await pool.query(query, [id]);
-    if (result.affectedRows == 0) return false;
-    return true;
+    try {
+      await prisma.sponsor.delete({ where: { id: Number(id) } });
+      return true;
+    } catch {
+      return false;
+    }
   }
 }
+
 module.exports = new Sponsor();

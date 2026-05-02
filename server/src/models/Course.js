@@ -1,106 +1,66 @@
-const pool = require("../config/database");
-const Log = require("./Log");
+const prisma = require("../config/prisma");
+
 class Course {
   async getCourses() {
-    const query = `SELECT * FROM courses`;
-    const [result] = await pool.query(query);
-    return result;
+    return prisma.course.findMany();
   }
+
   async getCourseForAll() {
-    const query = `SELECT name,intro,img,imgintro,short,description FROM courses`;
-    const [result] = await pool.query(query);
-    return result;
+    return prisma.course.findMany({
+      select: { name: true, intro: true, img: true, imgintro: true, short: true, description: true },
+    });
   }
+
   async getCourse(name) {
-    const query = `SELECT name,description,paid,prize,maxAttendDate FROM courses WHERE name=?`;
-    const [result] = await pool.query(query, [name]);
-    if (result.length == 0) return null;
-    return result;
+    const row = await prisma.course.findUnique({
+      where: { name },
+      select: { name: true, description: true, paidStudent: true, prizeStudent: true, maxAttendDate: true },
+    });
+    if (!row) return null;
+    return [row];
   }
-  async addCourse(
-    name,
-    intro,
-    img,
-    imgintro,
-    short,
-    description,
-    paidStudent,
-    prizeStudent,
-    paidTeacher,
-    prizeTeacher,
-    maxAttendDate
-  ) {
-    const query = `SELECT * FROM courses WHERE name=?`;
-    const [result] = await pool.query(query, [name]);
-    if (result.length == 0) {
-      const query1 = `INSERT INTO courses(name,intro,img,imgintro,short,description,paidStudent,prizeStudent,paidTeacher,prizeTeacher,maxAttendDate) VALUE (?,?,?,?,?,?,?,?,?,?,?)`;
-      const [result1] = await pool.query(query1, [
-        name,
-        intro,
-        img,
-        imgintro,
-        short,
-        description,
-        paidStudent,
-        prizeStudent,
-        paidTeacher,
-        prizeTeacher,
-        maxAttendDate,
-      ]);
-      return result1;
-    }
-    return null;
+
+  async addCourse(name, intro, img, imgintro, short, description, paidStudent, prizeStudent, paidTeacher, prizeTeacher, maxAttendDate) {
+    const existing = await prisma.course.findUnique({ where: { name } });
+    if (existing) return null;
+    return prisma.course.create({
+      data: { name, intro, img, imgintro, short, description,
+              paidStudent: Number(paidStudent), prizeStudent: Number(prizeStudent),
+              paidTeacher: Number(paidTeacher), prizeTeacher: Number(prizeTeacher),
+              maxAttendDate: Number(maxAttendDate) },
+    });
   }
-  async updateCourse(
-    oldname,
-    name,
-    intro,
-    img,
-    imgintro,
-    short,
-    description,
-    paidStudent,
-    prizeStudent,
-    paidTeacher,
-    prizeTeacher,
-    maxAttendDate
-  ) {
-    var result = [];
+
+  async updateCourse(oldname, name, intro, img, imgintro, short, description, paidStudent, prizeStudent, paidTeacher, prizeTeacher, maxAttendDate) {
     if (oldname !== name) {
-      const query = `SELECT * FROM courses WHERE name=?`;
-      [result] = await pool.query(query, [name]);
+      const conflict = await prisma.course.findUnique({ where: { name } });
+      if (conflict) return null;
     }
-    if (result.length == 0) {
-      const query1 = `UPDATE courses SET name=?,intro=?,img=?,imgintro=?,short=?,description=?,paidStudent=?,prizeStudent=?,paidTeacher=?,prizeTeacher=?,maxAttendDate=? WHERE name = ?`;
-      const [result1] = await pool.query(query1, [
-        name,
-        intro,
-        img,
-        imgintro,
-        short,
-        description,
-        paidStudent,
-        prizeStudent,
-        paidTeacher,
-        prizeTeacher,
-        maxAttendDate,
-        oldname,
-      ]);
-      if (result1.changedRows === 0) return false;
+    try {
+      await prisma.course.update({
+        where: { name: oldname },
+        data: { name, intro, img, imgintro, short, description,
+                paidStudent: Number(paidStudent), prizeStudent: Number(prizeStudent),
+                paidTeacher: Number(paidTeacher), prizeTeacher: Number(prizeTeacher),
+                maxAttendDate: Number(maxAttendDate), version: { increment: 1 } },
+      });
       return true;
+    } catch {
+      return false;
     }
-    return null;
   }
+
   async deleteCourse(name) {
-    const query1 = `SELECT COUNT(*) FROM classes INNER JOIN courses ON idCourse=courses.id WHERE courses.name=?`;
-    const [result1] = await pool.query(query1, [name]);
-    if (result1[0]["COUNT(*)"] == 0) {
-      const query = `DELETE FROM courses WHERE name=?;`;
-      const [result] = await pool.query(query, [name]);
-      if (result.affectedRows == 0) return false;
+    const course = await prisma.course.findUnique({ where: { name }, include: { classes: { select: { id: true } } } });
+    if (!course) return false;
+    if (course.classes.length > 0) return false;
+    try {
+      await prisma.course.delete({ where: { name } });
       return true;
+    } catch {
+      return false;
     }
-    return false;
   }
 }
+
 module.exports = new Course();

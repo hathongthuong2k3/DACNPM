@@ -1,30 +1,37 @@
-const pool = require("../config/database");
-class Email {
+const prisma = require("../config/prisma");
+
+class EmailModel {
   async getEmails() {
-    const query = `SELECT * FROM emails`;
-    const [result] = await pool.query(query);
-    return result;
+    return prisma.email.findMany();
   }
+
   async addEmail(email, role) {
-    const query1 = `INSERT INTO emails(email,role) VALUE (?,?)`;
-    const [result1] = await pool.query(query1, [email, role]);
-    if (result1.affectedRows == 0) return false;
-    return true;
-  }
-  async updateEmail(id, email, role) {
-    const query = `UPDATE emails SET email=?,role=? WHERE id = ?`;
-    const [result] = await pool.query(query, [email, role, id]);
-    if (result.changedRows === 0) return false;
-    return true;
-  }
-  async deleteEmail(id) {
-    if (Number(id) === 1) {
-      return -1;
+    try {
+      await prisma.email.create({ data: { email, role } });
+      return true;
+    } catch {
+      return false;
     }
-    const query = `DELETE FROM emails WHERE id=?;`;
-    const [result] = await pool.query(query, [id]);
-    if (result.affectedRows == 0) return 0;
-    return 1;
+  }
+
+  async updateEmail(id, email, role) {
+    try {
+      const result = await prisma.email.update({ where: { id: Number(id) }, data: { email, role } });
+      return !!result;
+    } catch {
+      return false;
+    }
+  }
+
+  async deleteEmail(id) {
+    if (Number(id) === 1) return -1;
+    try {
+      await prisma.email.delete({ where: { id: Number(id) } });
+      return 1;
+    } catch {
+      return 0;
+    }
   }
 }
-module.exports = new Email();
+
+module.exports = new EmailModel();

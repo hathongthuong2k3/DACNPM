@@ -17,7 +17,7 @@ class TeacherJoinClassController {
       }
     } catch (error) {
       console.log("Error:", error);
-      return res.status(500).json({ check: false, msg: "Lỗi máy chủ" });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
   async getTeacherJoinClass(req, res) {
@@ -35,7 +35,7 @@ class TeacherJoinClassController {
       }
     } catch (error) {
       console.log("Error:", error);
-      return res.status(500).json({ check: false, msg: "Lỗi máy chủ" });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
   async addTeacherJoinClass(req, res) {
@@ -64,7 +64,7 @@ class TeacherJoinClassController {
       }
     } catch (error) {
       console.error("Error:", error);
-      return res.status(500).json({ check: false, msg: "Lỗi máy chủ" });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
 
@@ -127,7 +127,7 @@ class TeacherJoinClassController {
   //     }
   //   } catch (error) {
   //     console.error("Error:", error);
-  //     return res.status(500).json({ check: false, msg: "Lỗi máy chủ" });
+  //     return res.status(500).json({ check: false, msg: req.t('server.error') });
   //   }
   // }
   async getNullClass(req, res, next) {
@@ -143,7 +143,7 @@ class TeacherJoinClassController {
       }
     } catch (error) {
       console.log("Error:", error);
-      return res.status(500).json({ check: false, msg: "Lỗi máy chủ" });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
   async getNullPrize(req, res, next) {
@@ -159,7 +159,7 @@ class TeacherJoinClassController {
       }
     } catch (error) {
       console.log("Error:", error);
-      return res.status(500).json({ check: false, msg: "Lỗi máy chủ" });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
   async getNullSalary(req, res, next) {
@@ -175,7 +175,7 @@ class TeacherJoinClassController {
       }
     } catch (error) {
       console.log("Error:", error);
-      return res.status(500).json({ check: false, msg: "Lỗi máy chủ" });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
   async getPrize(req, res, next) {
@@ -191,7 +191,7 @@ class TeacherJoinClassController {
       }
     } catch (error) {
       console.log("Error:", error);
-      return res.status(500).json({ check: false, msg: "Lỗi máy chủ" });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
   async getSalary(req, res, next) {
@@ -207,7 +207,7 @@ class TeacherJoinClassController {
       }
     } catch (error) {
       console.log("Error:", error);
-      return res.status(500).json({ check: false, msg: "Lỗi máy chủ" });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
   async getNullRating(req, res, next) {
@@ -223,7 +223,7 @@ class TeacherJoinClassController {
       }
     } catch (error) {
       console.log("Error:", error);
-      return res.status(500).json({ check: false, msg: "Lỗi máy chủ" });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
   async updateDate(req, res) {
@@ -268,7 +268,7 @@ class TeacherJoinClassController {
       }
     } catch (error) {
       console.error("Error:", error);
-      return res.status(500).json({ check: false, msg: "Lỗi máy chủ" });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
   async updateRating(req, res) {
@@ -295,7 +295,7 @@ class TeacherJoinClassController {
       }
     } catch (error) {
       console.error("Error:", error);
-      return res.status(500).json({ check: false, msg: "Lỗi máy chủ" });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
   async updateSalary(req, res) {
@@ -324,7 +324,7 @@ class TeacherJoinClassController {
       }
     } catch (error) {
       console.error("Error:", error);
-      return res.status(500).json({ check: false, msg: "Lỗi máy chủ" });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
   async updatePrize(req, res) {
@@ -353,7 +353,7 @@ class TeacherJoinClassController {
       }
     } catch (error) {
       console.error("Error:", error);
-      return res.status(500).json({ check: false, msg: "Lỗi máy chủ" });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
   async deleteSalary(req, res) {
@@ -377,7 +377,7 @@ class TeacherJoinClassController {
       }
     } catch (error) {
       console.error("Error:", error);
-      return res.status(500).json({ check: false, msg: "Lỗi máy chủ" });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
   async deletePrize(req, res) {
@@ -401,7 +401,7 @@ class TeacherJoinClassController {
       }
     } catch (error) {
       console.error("Error:", error);
-      return res.status(500).json({ check: false, msg: "Lỗi máy chủ" });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
   async deleteTeacherJoinClass(req, res) {
@@ -426,7 +426,7 @@ class TeacherJoinClassController {
       }
     } catch (error) {
       console.error("Error:", error);
-      return res.status(500).json({ check: false, msg: "Lỗi máy chủ" });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
 }

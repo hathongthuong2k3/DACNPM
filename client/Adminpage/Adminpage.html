@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quản trị viên</title>
+    <title>Administrator</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.0.0/flowbite.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="../styles/main.css" />
 
@@ -26,7 +26,7 @@
             <div class="mb-4">
                 <div class="flex items-center justify-center h-24 rounded bg-gray-50 dark:bg-gray-800">
                     <h1 class="text-5xl dark:text-gray-500 text-xl font-bold dark:text-white">
-                        Administator Dashboard
+                        <span data-i18n="page.admin_dashboard">Administrator Dashboard</span>
                     </h1>
                     
                 </div>
@@ -64,30 +64,7 @@
 
         <script src="../components/components.js"></script>
     <script src="../Navigation/navigation.js"></script>
-        <script>
-            $(document).ready(function () {
-                loadData();
-            });
-            function loadData() {
-                apiRequest({
-                    type: "get",
-                    url: "/admins/stat",
-                    success: function (res) {
-                        // getStat() giờ trả về 1 object thay vì array
-                        $("#access-number").html(res.data.countAccess);
-                        $("#teacher-number").html(res.data.countTeacher);
-                        $("#student-number").html(res.data.countStudent);
-                        $("#staff-number").html(res.data.countStaff);
-                    },
-                    error: function (jqXHR) {
-                        if (jqXHR.status === 403) {
-                            window.location.replace("../HomePage/homePage.html");
-                        }
-                        Toast.fire({ icon: "error", title: jqXHR.responseJSON.msg });
-                    },
-                });
-            }
-        </script>
+  <script src="./Adminpage.js"></script>
 </body>
 
 </html>

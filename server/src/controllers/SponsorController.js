@@ -34,7 +34,7 @@ class SponsorController {
         false,
       );
       console.error('Error:', error);
-      return res.status(500).json({ check: false, error: 'Lỗi máy chủ' });
+      return res.status(500).json({ check: false, error: req.t('server.error') });
     }
   }
   async addSponsor(req, res, next) {
@@ -70,7 +70,7 @@ class SponsorController {
         false,
       );
       console.error('Error:', error);
-      return res.status(500).json({ check: false, error: 'Lỗi máy chủ' });
+      return res.status(500).json({ check: false, error: req.t('server.error') });
     }
   }
   async editSponsor(req, res, next) {
@@ -96,7 +96,7 @@ class SponsorController {
         );
         return res
           .status(400)
-          .json({ check: false, error: 'Nhà tài trợ không tồn tại' });
+          .json({ check: false, error: req.t('sponsor.notFound') });
       }
     } catch (error) {
       const result = await Log.addLog(
@@ -106,7 +106,7 @@ class SponsorController {
         false,
       );
       console.error('Error:', error);
-      return res.status(500).json({ check: false, error: 'Lỗi máy chủ' });
+      return res.status(500).json({ check: false, error: req.t('server.error') });
     }
   }
   async removeSponsor(req, res, next) {
@@ -132,7 +132,7 @@ class SponsorController {
         );
         return res
           .status(400)
-          .json({ check: false, error: 'Nhà tài trợ không tồn tại' });
+          .json({ check: false, error: req.t('sponsor.notFound') });
       }
     } catch (error) {
       const result = await Log.addLog(
@@ -142,7 +142,7 @@ class SponsorController {
         false,
       );
       console.error('Error:', error);
-      return res.status(500).json({ check: false, error: 'Lỗi máy chủ' });
+      return res.status(500).json({ check: false, error: req.t('server.error') });
     }
   }
 }

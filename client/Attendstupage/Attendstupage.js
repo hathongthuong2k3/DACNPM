@@ -1,3 +1,5 @@
+var count = 0; // attendance toggle counter
+
 var tableData = [];
 var temp = [];
 var nullClass = [];

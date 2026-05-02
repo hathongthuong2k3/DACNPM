@@ -1,82 +1,71 @@
-const pool = require("../config/database");
-
-// Whitelist table names để tránh SQL injection khi nối chuỗi
-const ROLE_TABLE_MAP = {
-  student: "students",
-  teacher: "teachers",
-  staff: "staff",
-  admin: "admin",
-};
+const prisma = require("../config/prisma");
 
 class User {
   async getUser(username) {
-    const query = "SELECT * FROM users WHERE username = ?";
-    const [rows] = await pool.query(query, [username]);
-    return rows[0];
+    return prisma.user.findUnique({ where: { username } });
   }
 
   async checkEmail(email, role) {
-    const query = "SELECT * FROM emails WHERE email = ? AND role = ?";
-    const [rows] = await pool.query(query, [email, role]);
-    return rows.length > 0;
+    const row = await prisma.email.findFirst({ where: { email, role } });
+    return !!row;
   }
 
   async getInfo(id, role) {
-    const table = ROLE_TABLE_MAP[role];
-    if (!table) return null;
-
-    const query = `
-      SELECT name, sex, dateofbirth, phone, address, email, image
-      FROM ${table}
-      JOIN users ON users.id = ${table}.id
-      WHERE users.id = ?
-    `;
-    const [rows] = await pool.query(query, [id]);
-    return rows[0];
+    const include = { user: { select: { email: true } } };
+    let profile;
+    if      (role === "student") profile = await prisma.student.findUnique({ where: { id }, include });
+    else if (role === "teacher") profile = await prisma.teacher.findUnique({ where: { id }, include });
+    else if (role === "staff")   profile = await prisma.staff.findUnique({ where: { id }, include });
+    else if (role === "admin")   profile = await prisma.admin.findUnique({ where: { id }, include });
+    else return null;
+    if (!profile) return null;
+    return {
+      name: profile.name,
+      sex: profile.sex,
+      dateofbirth: profile.dateofbirth,
+      phone: profile.phone,
+      address: profile.address,
+      email: profile.user.email,
+      image: profile.image || null,
+    };
   }
 
   async authUser(id, role) {
-    const query = "SELECT * FROM users WHERE id = ? AND role = ?";
-    const [rows] = await pool.query(query, [id, role]);
-    return rows[0];
+    return prisma.user.findFirst({ where: { id, role } });
   }
 
   async addUser(username, userpassword, name, email, dob, sex, phone, address, role) {
-    const table = ROLE_TABLE_MAP[role];
-    if (!table) return null;
+    const existing = await prisma.user.findUnique({ where: { username } });
+    if (existing) return null;
 
-    // Kiểm tra username đã tồn tại
-    const [existing] = await pool.query("SELECT id FROM users WHERE username = ?", [username]);
-    if (existing.length > 0) return null;
+    const profileData = { name, sex, dateofbirth: new Date(dob), phone, address };
 
-    // Thêm vào bảng users
-    const [res2] = await pool.query(
-      "INSERT INTO users (username, password, email, role) VALUES (?, ?, ?, ?)",
-      [username, userpassword, email, role]
-    );
-
-    // Lấy ID vừa tạo từ insertId thay vì query lại
-    const newId = res2.insertId;
-
-    const [res1] = await pool.query(
-      `INSERT INTO ${table} (id, name, sex, dateofbirth, phone, address) VALUES (?, ?, ?, ?, ?, ?)`,
-      [newId, name, sex, new Date(dob), phone, address]
-    );
-
-    return res1 && res2;
+    return prisma.user.create({
+      data: {
+        username,
+        password: userpassword,
+        email,
+        role,
+        [role]: { create: profileData },
+      },
+    });
   }
 
   async updateUser(id, name, email, dob, sex, phone, address, role) {
-    const table = ROLE_TABLE_MAP[role];
-    if (!table) return false;
+    const profileData = { name, dateofbirth: new Date(dob), sex, phone, address };
 
-    const [result] = await pool.query(
-      `UPDATE ${table} SET name = ?, dateofbirth = ?, sex = ?, phone = ?, address = ? WHERE id = ?`,
-      [name, new Date(dob), sex, phone, address, id]
-    );
-    await pool.query("UPDATE users SET email = ? WHERE id = ?", [email, id]);
+    try {
+      if      (role === "student") await prisma.student.update({ where: { id }, data: { ...profileData, version: { increment: 1 } } });
+      else if (role === "teacher") await prisma.teacher.update({ where: { id }, data: { ...profileData, version: { increment: 1 } } });
+      else if (role === "staff")   await prisma.staff.update({ where: { id }, data: { ...profileData, version: { increment: 1 } } });
+      else if (role === "admin")   await prisma.admin.update({ where: { id }, data: { ...profileData, version: { increment: 1 } } });
+      else return false;
 
-    return result.affectedRows > 0;
+      await prisma.user.update({ where: { id }, data: { email } });
+      return true;
+    } catch {
+      return false;
+    }
   }
 }
 

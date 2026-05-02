@@ -1,26 +1,8 @@
-require('dotenv').config();
-const mysql = require('mysql2');
-
-const pool = mysql
-  .createPool({
-    host: process.env.DB_HOST || 'localhost',
-    user: process.env.DB_USER || 'root',
-    password: process.env.DB_PASSWORD || '',
-    database: process.env.DB_NAME || 'bkec',
-    waitForConnections: true,
-    connectionLimit: 10,
-    queueLimit: 0,
-  })
-  .promise();
-
-pool
-  .getConnection()
-  .then((conn) => {
-    console.log('Database connected successfully');
-    conn.release();
-  })
-  .catch((err) => {
-    console.error('Database connection failed:', err.message);
-  });
-
-module.exports = pool;
+// DEPRECATED — this MySQL2 pool is no longer used.
+// All database access is now via Prisma (src/config/prisma.js).
+// This file is kept only to avoid import errors during transition.
+// It will be removed in the next cleanup.
+throw new Error(
+  '[DEPRECATED] src/config/database is no longer in use. ' +
+  'Use src/config/prisma.js instead.'
+);

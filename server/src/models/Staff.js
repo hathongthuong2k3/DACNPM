@@ -1,161 +1,184 @@
-const pool = require('../config/database');
+const prisma = require("../config/prisma");
 
 class Staff {
   async showStaff() {
-    const query =
-      'SELECT staff.id,name,sex,dateofbirth,phone, address, email FROM staff,users WHERE staff.id = users.id';
-    const [rows] = await pool.query(query);
-    return rows;
+    const rows = await prisma.staff.findMany({ include: { user: { select: { email: true } } } });
+    return rows.map((s) => ({
+      id: s.id, name: s.name, sex: s.sex, dateofbirth: s.dateofbirth,
+      phone: s.phone, address: s.address, email: s.user.email,
+    }));
   }
+
   async updateStaff(id, name, sex, dateofbirth, phone, address, email) {
-    const query1 = 'UPDATE users SET email= ?  WHERE id = ?';
-    const query =
-      'UPDATE staff SET name=?, sex=?, dateofbirth=?, phone=?,address=? WHERE id = ?';
-    //const [row1s] = await pool.query(query1, [email, id]);
-    const [rows] = await pool.query(query, [
-      name,
-      sex,
-      dateofbirth,
-      phone,
-      address,
-      id,
-    ]);
-    const [rows1] = await pool.query(query1, [email, id]);
-    if (rows1.changedRows == 0 && rows.changedRows == 0) return false;
-    return true;
+    try {
+      await prisma.staff.update({
+        where: { id: Number(id) },
+        data: { name, sex, dateofbirth: new Date(dateofbirth), phone, address, version: { increment: 1 } },
+      });
+      await prisma.user.update({ where: { id: Number(id) }, data: { email } });
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   async deleteStaff(id) {
-    const query1 = 'DELETE FROM users WHERE id = ?';
-    const query = 'DELETE FROM staff WHERE id = ?';
-    const query2 = 'DELETE FROM manageStaff WHERE id = ?';
-    //const [row1s] = await pool.query(query1, [email, id]);
-    const [rows2] = await pool.query(query2, [id]);
-    const [rows] = await pool.query(query, [id]);
-    const [rows1] = await pool.query(query1, [id]);
-    if (rows1.changedRows == 0 && rows.changedRows == 0) return false;
-    return true;
+    try {
+      await prisma.user.delete({ where: { id: Number(id) } }); // cascades to staff + managestaff
+      return true;
+    } catch {
+      return false;
+    }
   }
+
   async showTimeKeeping() {
-    const query =
-      'SELECT idStaff AS id,name,month,year,attendDate,email FROM staff,manageStaff,users WHERE staff.id = manageStaff.idStaff AND staff.id=users.id';
-    const [rows] = await pool.query(query);
-    return rows;
+    const rows = await prisma.manageStaff.findMany({
+      include: {
+        staff: { select: { name: true }, include: { user: { select: { email: true } } } },
+      },
+    });
+    return rows.map((r) => ({
+      id: r.idStaff, name: r.staff.name, month: r.month, year: r.year,
+      attendDate: r.attendDate, email: r.staff.user.email,
+    }));
   }
+
   async showTimeKeepingById(id) {
-    const query =
-      'SELECT staff.id,name,sex,dateofbirth,phone, address, email FROM staff,users WHERE staff.id = users.id AND staff.id = ?';
-    const [rows] = await pool.query(query, [Number(id)]);
-    return rows;
+    const rows = await prisma.staff.findMany({
+      where: { id: Number(id) },
+      include: { user: { select: { email: true } } },
+    });
+    return rows.map((s) => ({
+      id: s.id, name: s.name, sex: s.sex, dateofbirth: s.dateofbirth,
+      phone: s.phone, address: s.address, email: s.user.email,
+    }));
   }
 
   async addTimeKeeping(id) {
-    const query = 'UPDATE manageStaff SET attendDate=attendDate+1 WHERE id = ?';
-    //const [row1s] = await pool.query(query1, [email, id]);
-    const [rows] = await pool.query(query, [id]);
-    if (rows.changedRows == 0) return false;
-    return true;
+    // This was updating manageStaff by id (which is the PK), not idStaff
+    try {
+      await prisma.manageStaff.update({
+        where: { id: Number(id) },
+        data: { attendDate: { increment: 1 } },
+      });
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   async updateTimeKeeping(id, month, year, attendDate) {
-    //console.log(attendDate);
-    const query =
-      'UPDATE manageStaff SET attendDate= ? WHERE idStaff = ? AND month=? AND year=?';
-    //const [row1s] = await pool.query(query1, [email, id]);
-    const [rows] = await pool.query(query, [attendDate, id, month, year]);
-    if (rows.changedRows == 0) return false;
-    return true;
+    try {
+      await prisma.manageStaff.updateMany({
+        where: { idStaff: Number(id), month: Number(month), year: Number(year) },
+        data: { attendDate: Number(attendDate) },
+      });
+      return true;
+    } catch {
+      return false;
+    }
   }
+
   async insertManagestaff(id, month, year) {
-    const query =
-      'INSERT INTO manageStaff values (?,?,?,0,NULL,NULL,NULL,NULL,NULL)';
-    const [rows] = await pool.query(query, [id, month, year]);
-    console.log(rows);
-    if (rows.affectedRows == 0) return false;
-    return true;
+    try {
+      await prisma.manageStaff.create({
+        data: { idStaff: Number(id), month: Number(month), year: Number(year), attendDate: 0 },
+      });
+      return true;
+    } catch {
+      return false;
+    }
   }
+
   async getSalary() {
-    const query =
-      'SELECT idStaff AS id,name,month,year,paid,paidStatus FROM staff,manageStaff WHERE staff.id = manageStaff.idStaff AND (paid is null OR paidStatus is null OR paid = 0)';
-    const [rows] = await pool.query(query);
-    return rows;
+    const rows = await prisma.manageStaff.findMany({
+      where: { OR: [{ paid: null }, { paidStatus: null }, { paid: 0 }] },
+      include: { staff: { select: { name: true } } },
+    });
+    return rows.map((r) => ({ id: r.idStaff, name: r.staff.name, month: r.month, year: r.year, paid: r.paid, paidStatus: r.paidStatus }));
   }
+
   async showSalary() {
-    const query =
-      'SELECT idStaff AS id,name,month,year,paid,paidStatus FROM staff,manageStaff WHERE staff.id = manageStaff.idStaff AND paid is not null AND paidStatus is not null AND paid > 0 ORDER BY month DESC, year DESC';
-    const [rows] = await pool.query(query);
-    return rows;
+    const rows = await prisma.manageStaff.findMany({
+      where: { paid: { not: null, gt: 0 }, paidStatus: { not: null } },
+      orderBy: [{ month: "desc" }, { year: "desc" }],
+      include: { staff: { select: { name: true } } },
+    });
+    return rows.map((r) => ({ id: r.idStaff, name: r.staff.name, month: r.month, year: r.year, paid: r.paid, paidStatus: r.paidStatus }));
   }
 
   async updateSalary(id, month, year, paid, paidStatus) {
-    const query1 =
-      'SELECT * FROM manageStaff WHERE idStaff = ? and month=? and year=?';
-    //const [row1s] = await pool.query(query1, [email, id]);
-    const [rows1] = await pool.query(query1, [id, month, year]);
-    if (rows1.length === 0) return -1;
-    const query =
-      'UPDATE manageStaff SET paid=?,paidStatus=? WHERE idStaff = ? and month=? and year=?';
-    //const [row1s] = await pool.query(query1, [email, id]);
-    const [rows] = await pool.query(query, [paid, paidStatus, id, month, year]);
-    if (rows.changedRows == 0) return 0;
-    return 1;
+    const existing = await prisma.manageStaff.findFirst({
+      where: { idStaff: Number(id), month: Number(month), year: Number(year) },
+    });
+    if (!existing) return -1;
+    const result = await prisma.manageStaff.updateMany({
+      where: { idStaff: Number(id), month: Number(month), year: Number(year) },
+      data: { paid: Number(paid), paidStatus: Number(paidStatus) },
+    });
+    return result.count > 0 ? 1 : 0;
   }
 
   async setNullSalary(id, month, year) {
-    const query =
-      'UPDATE manageStaff SET paid=NULL,paidStatus=NULL WHERE idStaff = ? and month=? and year=?';
-    //const [row1s] = await pool.query(query1, [email, id]);
-    const [rows] = await pool.query(query, [id, month, year]);
-    if (rows.changedRows == 0) return false;
-    return true;
+    try {
+      const result = await prisma.manageStaff.updateMany({
+        where: { idStaff: Number(id), month: Number(month), year: Number(year) },
+        data: { paid: null, paidStatus: null },
+      });
+      return result.count > 0;
+    } catch {
+      return false;
+    }
   }
+
   async getPrize() {
-    const query =
-      'SELECT idStaff AS id,name,month,year,prize,prizeStatus FROM staff,manageStaff WHERE staff.id = manageStaff.idStaff AND (prize is null OR prizeStatus is null OR prize = 0)';
-    const [rows] = await pool.query(query);
-    return rows;
+    const rows = await prisma.manageStaff.findMany({
+      where: { OR: [{ prize: null }, { prizeStatus: null }, { prize: 0 }] },
+      include: { staff: { select: { name: true } } },
+    });
+    return rows.map((r) => ({ id: r.idStaff, name: r.staff.name, month: r.month, year: r.year, prize: r.prize, prizeStatus: r.prizeStatus }));
   }
+
   async showPrize() {
-    const query =
-      'SELECT idStaff AS id,name,month,year,prize,prizeStatus FROM staff,manageStaff WHERE staff.id = manageStaff.idStaff AND prize is not null AND prizeStatus is not null AND prize > 0';
-    const [rows] = await pool.query(query);
-    return rows;
+    const rows = await prisma.manageStaff.findMany({
+      where: { prize: { not: null, gt: 0 }, prizeStatus: { not: null } },
+      include: { staff: { select: { name: true } } },
+    });
+    return rows.map((r) => ({ id: r.idStaff, name: r.staff.name, month: r.month, year: r.year, prize: r.prize, prizeStatus: r.prizeStatus }));
   }
 
   async updatePrize(id, month, year, prize, prizeStatus) {
-    const query =
-      'UPDATE manageStaff SET prize=?,prizeStatus=? WHERE idStaff = ? and month=? and year=?';
-    //const [row1s] = await pool.query(query1, [email, id]);
-    const [rows] = await pool.query(query, [
-      prize,
-      prizeStatus,
-      id,
-      month,
-      year,
-    ]);
-    if (rows.changedRows == 0) return false;
-    return true;
+    try {
+      const result = await prisma.manageStaff.updateMany({
+        where: { idStaff: Number(id), month: Number(month), year: Number(year) },
+        data: { prize: Number(prize), prizeStatus: Number(prizeStatus) },
+      });
+      return result.count > 0;
+    } catch {
+      return false;
+    }
   }
 
   async setNullPrize(id, month, year) {
-    const query =
-      'UPDATE manageStaff SET prize=NULL,prizeStatus=NULL WHERE idStaff = ? and month=? and year=?';
-    //const [row1s] = await pool.query(query1, [email, id]);
-    const [rows] = await pool.query(query, [id, month, year]);
-    if (rows.changedRows == 0) return false;
-    return true;
+    try {
+      const result = await prisma.manageStaff.updateMany({
+        where: { idStaff: Number(id), month: Number(month), year: Number(year) },
+        data: { prize: null, prizeStatus: null },
+      });
+      return result.count > 0;
+    } catch {
+      return false;
+    }
   }
 
-  // Gộp 3 query tuần tự thành 1 query duy nhất
   async getStat() {
-    const query = `
-      SELECT
-        (SELECT COUNT(*) FROM teachers) AS countTeacher,
-        (SELECT COUNT(*) FROM students) AS countStudent,
-        (SELECT COUNT(*) FROM staff)    AS countStaff
-    `;
-    const [result] = await pool.query(query);
-    return result[0];
+    const [countTeacher, countStudent, countStaff] = await Promise.all([
+      prisma.teacher.count(),
+      prisma.student.count(),
+      prisma.staff.count(),
+    ]);
+    return { countTeacher, countStudent, countStaff };
   }
 }
+
 module.exports = new Staff();

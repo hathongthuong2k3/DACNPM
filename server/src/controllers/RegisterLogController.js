@@ -15,7 +15,7 @@ class RegisterLogController {
       }
     } catch (error) {
       console.error('Error:', error);
-      return res.status(500).json({ check: false, error: 'Lỗi máy chủ' });
+      return res.status(500).json({ check: false, error: req.t('server.error') });
     }
   }
   async getRegisterLog(req, res, next) {
@@ -34,7 +34,7 @@ class RegisterLogController {
       }
     } catch (error) {
       console.error('Error:', error);
-      return res.status(500).json({ check: false, error: 'Lỗi máy chủ' });
+      return res.status(500).json({ check: false, error: req.t('server.error') });
     }
   }
 }

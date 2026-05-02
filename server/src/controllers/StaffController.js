@@ -1,7 +1,7 @@
 const { token } = require('morgan');
 const Staff = require('../models/Staff');
 const Log = require('../models/Log');
-const pool = require('../config/database');
+
 class StaffController {
   async getStat(req, res) {
     const queryResult = await Staff.getStat();
@@ -110,7 +110,7 @@ class StaffController {
         false,
       );
       console.error('Error: ', error);
-      return res.status(500).json({ check: false, msg: 'Lỗi máy chủ' });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
   async deleteStaff(req, res) {
@@ -141,7 +141,7 @@ class StaffController {
           );
           return res
             .status(400)
-            .json({ check: false, msg: 'Nhân viên không tồn tại' });
+            .json({ check: false, msg: req.t('staff.notFound') });
         }
       }
     } catch (error) {
@@ -152,7 +152,7 @@ class StaffController {
         false,
       );
       console.error('Error: ', error);
-      return res.status(500).json({ check: false, msg: 'Lỗi máy chủ' });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
   async showTimeKeeping(req, res) {
@@ -212,7 +212,7 @@ class StaffController {
         false,
       );
       console.error('Error: ', error);
-      return res.status(500).json({ check: false, msg: 'Lỗi máy chủ' });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
 
@@ -300,7 +300,7 @@ class StaffController {
           );
           return res
             .status(400)
-            .json({ check: false, msg: 'Dữ liệu không đổi' });
+            .json({ check: false, msg: req.t('user.updateNoChange') });
         }
       }
     } catch (error) {
@@ -311,7 +311,7 @@ class StaffController {
         false,
       );
       console.error('Error: ', error);
-      return res.status(500).json({ check: false, msg: 'Lỗi máy chủ' });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
   async insertManagestaff(req, res) {
@@ -456,7 +456,7 @@ class StaffController {
           );
           return res
             .status(400)
-            .json({ check: false, msg: 'Dữ liệu không đổi' });
+            .json({ check: false, msg: req.t('user.updateNoChange') });
         } else {
           const result = await Log.addLog(
             res.user.id,
@@ -477,7 +477,7 @@ class StaffController {
         false,
       );
       console.error('Error: ', error);
-      return res.status(500).json({ check: false, msg: 'Lỗi máy chủ' });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
   async setNullSalary(req, res) {
@@ -522,7 +522,7 @@ class StaffController {
         false,
       );
       console.error('Error: ', error);
-      return res.status(500).json({ check: false, msg: 'Lỗi máy chủ' });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
 

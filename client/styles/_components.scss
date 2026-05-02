@@ -368,6 +368,82 @@
   }
 }
 
+// ── Auth / Login pages ───────────────────────────────────────
+// Replaces inline <style> blocks from ChooseActor.html & Login pages
+
+// Role-picker buttons (ChooseActor.html)
+#actor-buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: $space-5;
+}
+
+.actor-button {
+  width: 80%;
+  background-color: $color-primary;
+  color: $color-text-inverse;
+  border: none;
+  padding: $space-2 $space-4;
+  border-radius: $radius-md;
+  cursor: pointer;
+  font-size: $font-size-base;
+  margin: $space-1 0;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color $transition-fast, opacity $transition-fast;
+
+  &:hover {
+    background-color: $color-primary-dark;
+    color: $color-text-inverse;
+    text-decoration: none;
+  }
+}
+
+// Auth hero section (left column on login pages)
+.auth-hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+// Auth form card
+.auth-card {
+  width: 100%;
+  padding: $space-6;
+  background-color: $color-surface;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-lg;
+
+  @media (min-width: #{$bp-sm}) { padding: $space-8; }
+
+  h2 {
+    font-size: $font-size-2xl;
+    font-weight: $font-weight-bold;
+    color: $color-text;
+  }
+}
+
+// Auth page nav login/signup buttons
+.navigation__login {
+  display: flex;
+  gap: $space-2;
+  margin-left: $space-8;
+  margin-right: 100px;
+}
+
+// Auth page footer
+.auth-footer {
+  font-size: $font-size-sm;
+  color: $color-text-muted;
+  margin-top: $space-4;
+
+  a {
+    color: $color-info;
+    &:hover { text-decoration: underline; }
+  }
+}
+
 // ── Animations ───────────────────────────────────────────────
 @keyframes fadeIn {
   from { opacity: 0; }

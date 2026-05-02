@@ -1,26 +1,40 @@
-const pool = require('../config/database');
+const prisma = require("../config/prisma");
+
 class RegisterLog {
   async getRegisterLogs() {
-    const query = `SELECT username,users.email,date,role FROM registerlog INNER JOIN users On idUser = users.id ORDER BY date DESC LIMIT 100
-    `;
-    const [result] = await pool.query(query);
-    return result;
+    const rows = await prisma.registerLog.findMany({
+      take: 100,
+      orderBy: { date: "desc" },
+      include: { user: { select: { username: true, email: true, role: true } } },
+    });
+    return rows.map((r) => ({
+      username: r.user.username,
+      email: r.user.email,
+      date: r.date,
+      role: r.user.role,
+    }));
   }
+
   async getRegisterLog(id) {
-    const query = `SELECT username,users.email,date,role FROM registerlog INNER JOIN users On idUser = users.id WHERE users.id =?`;
-    const [result] = await pool.query(query, [id]);
-    return result;
+    const rows = await prisma.registerLog.findMany({
+      where: { idUser: Number(id) },
+      include: { user: { select: { username: true, email: true, role: true } } },
+    });
+    return rows.map((r) => ({
+      username: r.user.username,
+      email: r.user.email,
+      date: r.date,
+      role: r.user.role,
+    }));
   }
+
   async addRegisterLog(email, date, username) {
-    const query1 = `SELECT * FROM users where username=?`;
-    const [result1] = await pool.query(query1, [username]);
-    const query = `INSERT INTO registerlog(idUser,email,date) VALUE (?,?,?)`;
-    const [result] = await pool.query(query, [
-      result1[0].id,
-      email,
-      new Date(date),
-    ]);
-    return result;
+    const user = await prisma.user.findUnique({ where: { username } });
+    if (!user) return null;
+    return prisma.registerLog.create({
+      data: { idUser: user.id, email, date: new Date(date) },
+    });
   }
 }
+
 module.exports = new RegisterLog();

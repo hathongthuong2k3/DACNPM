@@ -27,7 +27,7 @@ class StudentController {
       }
     } catch (error) {
       console.error("Error:", error);
-      return res.status(500).json({ msg: "Lỗi máy chủ" });
+      return res.status(500).json({ msg: req.t('server.error') });
     }
   }
 
@@ -67,7 +67,7 @@ class StudentController {
   //     }
   //   } catch (error) {
   //     console.error("Error:", error);
-  //     return { check: false, msg: "Lỗi máy chủ" };
+  //     return { check: false, msg: req.t('server.error') };
   //   }
   // }
 
@@ -120,11 +120,11 @@ class StudentController {
           check: true,
         });
       } else {
-        return res.status(400).json({ check: false, msg: "Dữ liệu không đổi" });
+        return res.status(400).json({ check: false, msg: req.t('user.updateNoChange') });
       }
     } catch (error) {
       console.error("Error:", error);
-      return res.status(500).json({ check: false, msg: "Lỗi máy chủ" });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
 
@@ -151,7 +151,7 @@ class StudentController {
       }
     } catch (error) {
       console.error("Error:", error);
-      return res.status(500).json({ check: false, msg: "Lỗi máy chủ" });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
 
@@ -178,7 +178,7 @@ class StudentController {
       }
     } catch (error) {
       console.log("Error:", error);
-      return res.status(500).json({ check: false, msg: "Lỗi máy chủ" });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
 }

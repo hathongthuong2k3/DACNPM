@@ -4,7 +4,9 @@
   "private": true,
   "scripts": {
     "build:css": "sass styles/main.scss styles/main.css --style=compressed --no-source-map",
-    "watch:css": "sass styles/main.scss styles/main.css --watch --no-source-map"
+    "watch:css": "sass styles/main.scss styles/main.css --watch --no-source-map",
+    "build:css:dev": "sass styles/main.scss styles/main.css --style=expanded",
+    "lint:css": "sass --dry-run styles/main.scss styles/main.css"
   },
   "devDependencies": {
     "sass": "^1.99.0"

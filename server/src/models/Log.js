@@ -1,24 +1,31 @@
-const pool = require('../config/database');
+const prisma = require("../config/prisma");
+
 class Log {
   async getLogs() {
-    const query = `SELECT role,action,status,date,username FROM log INNER JOIN users ON users.id=idUser ORDER BY log.id DESC LIMIT 100`;
-    const [result] = await pool.query(query);
-    return result;
+    const rows = await prisma.log.findMany({
+      take: 100,
+      orderBy: { id: "desc" },
+      include: { user: { select: { username: true, role: true } } },
+    });
+    return rows.map((l) => ({
+      role: l.user.role,
+      action: l.action,
+      status: l.status,
+      date: l.date,
+      username: l.user.username,
+    }));
   }
+
   async getLog(id) {
-    const query = `SELECT * FROM log WHERE id =?`;
-    const [result] = await pool.query(query, [id]);
-    return result;
+    const row = await prisma.log.findUnique({ where: { id: Number(id) } });
+    return row ? [row] : [];
   }
+
   async addLog(idUser, action, date, status) {
-    const query = `INSERT INTO log(idUser,action,date,status) VALUE (?,?,?,?)`;
-    const [result] = await pool.query(query, [
-      idUser,
-      action,
-      new Date(date),
-      status,
-    ]);
-    return result;
+    return prisma.log.create({
+      data: { idUser: Number(idUser), action, date: new Date(date), status: Boolean(status) },
+    });
   }
 }
+
 module.exports = new Log();

@@ -8,6 +8,7 @@
 @use 'base';
 @use 'components';
 @use 'mobile';
+@use 'pages/index';
 
 // Page-level body spacing (nav is fixed 64px tall)
 body.has-nav {

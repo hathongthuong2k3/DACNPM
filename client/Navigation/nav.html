@@ -20,11 +20,16 @@
     <script src="nav.js"></script>
     <script src="navigation.js"></script>
     <link rel="stylesheet" href="../styles/main.css" />
+    <script src="../config.js"></script>
+    <script src="../utils/toast.js"></script>
+    <script src="../utils/date.js"></script>
+    <script src="../utils/auth.js"></script>
+    <script src="../i18n/labels.js"></script>
 </head>
 
 <body>
 
-    <nav class="navbar navbar-expand-lg navbar-light fixed-top" style="background-color: #fff;">
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top navbar--white">
         <a class="navbar-brand" href="../HomePage/homePage.html"><img src="../img/image0.png" alt="SEP logo"
                 class="navigation__logo"></a>
         <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent"
@@ -35,16 +40,16 @@
         <div class="collapse navbar-collapse" id="navbarSupportedContent">
             <ul class="navbar-nav mr-auto">
                 <li class="nav-item">
-                    <a class="nav-link" href="../HomePage/homePage.html">Trang chủ</a>
+                    <a class="nav-link" href="../HomePage/homePage.html" data-i18n="nav.home">Trang chủ</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#">Giới thiệu</a>
+                    <a class="nav-link" href="#" data-i18n="nav.about">Giới thiệu</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="../CoursesPage/coursesPage.html">Khoá học</a>
+                    <a class="nav-link" href="../CoursesPage/coursesPage.html" data-i18n="nav.courses">Khoá học</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="../ContactPage/contact.html">Liên hệ</a>
+                    <a class="nav-link" href="../ContactPage/contact.html" data-i18n="nav.contact">Liên hệ</a>
                 </li>
 
                 <!-- for student and teacher -->
@@ -59,33 +64,30 @@
 
             <form class="form-inline my-2 my-lg-0">
                 <input class="form-control mr-sm-2" type="search" placeholder="Search" aria-label="Search">
-                <button class="btn btn-outline-dark my-2 my-sm-0" type="submit"><i class="fa fa-search"
-                        aria-hidden="true" style="color:#000;"></i></button>
+                <button class="btn btn-outline-dark my-2 my-sm-0" type="submit"><i class="fa fa-search icon--dark"
+                        aria-hidden="true"></i></button>
             </form>
 
             <!-- for student and teacher -->
-            <!-- <div id="nav__user" style="margin-left: 30px; margin-right: 100px;">
-                <a href="#" style="margin-right: 10px;"><i class="fa fa-bell-o" aria-hidden="true" style="color:#000;"></i></a>
-                <a href="#" style="margin-right: 10px;"><i class="fa fa-comment-o" aria-hidden="true" style="color:#000;"></i></a>
-            <div id="nav__user" style="margin-left: 30px; margin-right: 100px;">
-                <a href="#" style="margin-right: 10px;"><i class="fa fa-bell-o" aria-hidden="true"
-                        style="color:#000;"></i></a>
-                <a href="#" style="margin-right: 10px;"><i class="fa fa-comment-o" aria-hidden="true"
-                        style="color:#000;"></i></a>
-                <a href="#"><i class="fa fa-user-circle-o" aria-hidden="true" style="color:#000;"></i></a>
+            <!-- <div id="nav__user">
+                <a class="nav__icon-link" href="#"><i class="fa fa-bell-o icon--dark" aria-hidden="true"></i></a>
+                <a class="nav__icon-link" href="#"><i class="fa fa-comment-o icon--dark" aria-hidden="true"></i></a>
+            <div class="nav__user-area" id="nav__user">
+                <a class="nav__icon-link" href="#"><i class="fa fa-bell-o icon--dark" aria-hidden="true"></i></a>
+                <a class="nav__icon-link" href="#"><i class="fa fa-comment-o icon--dark" aria-hidden="true"></i></a>
+                <a href="#"><i class="fa fa-user-circle-o icon--dark" aria-hidden="true"></i></a>
             </div> -->
-            <ul class="nav nav-pills" id="nav__user" style="margin-left: 30px; margin-right: 100px;">
+            <ul class="nav nav-pills nav__user-area" id="nav__user">
                 <li class="nav-item">
-                    <a class="nav-link" href="#"><i class="fa fa-bell-o" aria-hidden="true" style="color:#000;"></i></a>
+                    <a class="nav-link" href="#"><i class="fa fa-bell-o icon--dark" aria-hidden="true"></i></a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#"><i class="fa fa-comment-o" aria-hidden="true"
-                            style="color:#000;"></i></a>
+                    <a class="nav-link" href="#"><i class="fa fa-comment-o icon--dark" aria-hidden="true"></i></a>
                 </li>
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle" data-toggle="dropdown" href="#" role="button"
                         aria-haspopup="true" aria-expanded="false">
-                        <i class="fa fa-user-circle-o" aria-hidden="true" style="color:#000;"></i>
+                        <i class="fa fa-user-circle-o icon--dark" aria-hidden="true"></i>
                     </a>
                     <div class="dropdown-menu dropdown-menu-right">
                         <p class="dropdown-item">
@@ -95,16 +97,16 @@
                         </p>
                         <div class="dropdown-divider"></div>
                         <a class="dropdown-item btn btn-primary" href="#" id="userinfo" data-toggle="modal"
-                            data-target="#exampleModal">Thông tin tài khoản</a>
-                        <a class="dropdown-item" href="../HomePage/homePage.html" id="signout">Sign out</a>
+                            data-target="#exampleModal" data-i18n="auth.account_info">Thông tin tài khoản</a>
+                        <a class="dropdown-item" href="../HomePage/homePage.html" id="signout" data-i18n="nav.logout">Sign out</a>
                     </div>
                 </li>
             </ul>
 
             <!-- for guest  -->
-            <div id="nav__login" style="margin-left: 30px; margin-right: 100px;">
-                <a class="btn btn-outline-secondary" href="../Loginpage/Login.html" role="button">Đăng nhập</a>
-                <a class="btn btn-outline-secondary" href="../Loginpage/Signup.html" role="button">Đăng ký</a>
+            <div class="nav__user-area" id="nav__login">
+                <a class="btn btn-outline-secondary" href="../Loginpage/Login.html" role="button" data-i18n="nav.login">Đăng nhập</a>
+                <a class="btn btn-outline-secondary" href="../Loginpage/Signup.html" role="button" data-i18n="nav.signup">Đăng ký</a>
             </div>
         </div>
     </nav>
@@ -115,7 +117,7 @@
         <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalLabel">Thông tin tài khoản</h5>
+                    <h5 class="modal-title" id="exampleModalLabel" data-i18n="auth.account_info">Thông tin tài khoản</h5>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
@@ -130,13 +132,13 @@
         </div>
     </div>
 
-    <!-- <div style="margin-top: 100px;" id="default-modal" tabindex="-1" aria-hidden="true"
-        class="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-[calc(100%-1rem)] max-h-full">
+    <!-- <div id="default-modal" tabindex="-1" aria-hidden="true"
+        class="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-[calc(100%-1rem)] max-h-full mt-100">
         <div class="relative p-4 w-full max-w-2xl max-h-full">
             <div class="relative bg-white rounded-lg shadow dark:bg-gray-700">
                 <div
                     class="flex items-center justify-between p-4 md:p-5 border-b rounded-t dark:border-gray-600">
-                    <h3 class="text-xl font-semibold text-gray-900 dark:text-white">
+                    <h3 class="text-xl font-semibold text-gray-900 dark:text-white" data-i18n="auth.account_info">
                         Thông tin tài khoản
                     </h3>
                     <button id="closeBtn" type="button"

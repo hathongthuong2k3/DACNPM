@@ -34,7 +34,7 @@ class EmailController {
         false
       );
       console.error("Error:", error);
-      return res.status(500).json({ check: false, msg: "Lỗi máy chủ" });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
   async addEmail(req, res, next) {
@@ -76,7 +76,7 @@ class EmailController {
         false
       );
       console.error("Error:", error);
-      return res.status(500).json({ check: false, msg: "Lỗi máy chủ" });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
   async editEmail(req, res, next) {
@@ -111,7 +111,7 @@ class EmailController {
           );
           return res
             .status(400)
-            .json({ check: false, msg: "Dữ liệu không đổi" });
+            .json({ check: false, msg: req.t('user.updateNoChange') });
         }
       }
     } catch (error) {
@@ -122,7 +122,7 @@ class EmailController {
         false
       );
       console.error("Error:", error);
-      return res.status(500).json({ check: false, msg: "Lỗi máy chủ" });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
   async removeEmail(req, res, next) {
@@ -169,7 +169,7 @@ class EmailController {
         false
       );
       console.error("Error:", error);
-      return res.status(500).json({ check: false, msg: "Lỗi máy chủ" });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
 }

@@ -37,7 +37,7 @@ const dispatchMail = (mailData, logAction, userId, res) => {
   transporter.sendMail(mailData, async (error, info) => {
     await Log.addLog(userId, logAction, Date.now(), !error).catch(() => {});
     if (error) {
-      return res.status(400).json({ check: false, msg: "Gửi email thất bại" });
+      return res.status(400).json({ check: false, msg: req.t("email.sendFailed") });
     }
     return res.status(200).json({ check: true, message: "Mail sent", message_id: info.messageId });
   });
@@ -61,41 +61,41 @@ const STUDENT_ROUTES = new Set(["/students", "/studentjoinclasses"]);
 
 const requireApiKey = (req, res, next) => {
   if (!req.headers.authorization) {
-    return res.status(403).json({ check: false, msg: "Bạn chưa đăng nhập" });
+    return res.status(403).json({ check: false, msg: req.t("auth.notLoggedIn") });
   }
 
   const token = req.headers.authorization.split(" ")[1];
   jwt.verify(token, JWT_SECRET, async (err, decoded) => {
     if (err || !decoded) {
-      return res.status(401).json({ check: false, msg: "Token không hợp lệ hoặc đã hết hạn" });
+      return res.status(401).json({ check: false, msg: req.t("auth.invalidToken") });
     }
 
     const { role, id } = decoded.data;
     const base = req.baseUrl;
 
     if (role !== "admin" && ADMIN_ONLY_ROUTES.has(base)) {
-      return res.status(403).json({ check: false, msg: "Đây là nơi không dành cho bạn" });
+      return res.status(403).json({ check: false, msg: req.t("auth.noPermission") });
     }
     if (role !== "staff" && role !== "admin" && STAFF_AND_ABOVE_ROUTES.has(base)) {
-      return res.status(403).json({ check: false, msg: "Đây là nơi không dành cho bạn" });
+      return res.status(403).json({ check: false, msg: req.t("auth.noPermission") });
     }
     if (!["staff", "admin", "teacher"].includes(role) && TEACHER_ROUTES.has(base)) {
-      return res.status(403).json({ check: false, msg: "Đây là nơi không dành cho bạn" });
+      return res.status(403).json({ check: false, msg: req.t("auth.noPermission") });
     }
     if (!["staff", "admin", "student"].includes(role) && STUDENT_ROUTES.has(base)) {
-      return res.status(403).json({ check: false, msg: "Đây là nơi không dành cho bạn" });
+      return res.status(403).json({ check: false, msg: req.t("auth.noPermission") });
     }
 
     try {
       const queryResult = await User.authUser(id, role);
       if (!queryResult) {
-        return res.status(401).json({ check: false, msg: "Tài khoản không tồn tại" });
+        return res.status(401).json({ check: false, msg: req.t("auth.accountNotFound") });
       }
       res.user = queryResult;
       next();
     } catch (dbErr) {
       console.error("Auth DB error:", dbErr);
-      return res.status(500).json({ check: false, msg: "Lỗi máy chủ" });
+      return res.status(500).json({ check: false, msg: req.t("server.error") });
     }
   });
 };
@@ -106,7 +106,7 @@ const sendMail = async (req, res) => {
   const { to, role } = req.query;
   const checkMail = await User.checkEmail(to, role);
   if (!checkMail) {
-    return res.status(403).json({ check: false, msg: "Bạn không có quyền đăng ký" });
+    return res.status(403).json({ check: false, msg: req.t("email.noPermission") });
   }
 
   const otpToken = createApiKey(otpIndex);
@@ -124,7 +124,7 @@ const sendMail = async (req, res) => {
 
   transporter.sendMail(mailData, (error, info) => {
     if (error) {
-      return res.status(400).json({ check: false, msg: "Gửi email thất bại" });
+      return res.status(400).json({ check: false, msg: req.t("email.sendFailed") });
     }
     res.status(200).json({ check: true, message: "Mail sent", message_id: info.messageId });
   });
@@ -137,19 +137,19 @@ const requireOtp = (req, res, next) => {
   if (role !== "admin" && role !== "staff") return next();
 
   if (!req.headers.authorization) {
-    return res.status(403).json({ check: false, msg: "Bạn không có quyền đăng ký" });
+    return res.status(403).json({ check: false, msg: req.t("email.noPermission") });
   }
 
   const token = req.headers.authorization.split(" ")[1];
   jwt.verify(token, JWT_SECRET, (err, decoded) => {
     if (err || !decoded) {
-      return res.status(404).json({ check: false, msg: "Bạn không có quyền đăng ký" });
+      return res.status(404).json({ check: false, msg: req.t("email.noPermission") });
     }
     if (decoded.data === otpIndex) {
       otpIndex++;
       next();
     } else {
-      return res.status(404).json({ check: false, msg: "Mã xác thực không đúng" });
+      return res.status(404).json({ check: false, msg: req.t("mail.invalidOtp") });
     }
   });
 };
@@ -163,7 +163,7 @@ const sendCheer = (req, res) =>
       subject: "Tuyên dương",
       html: `<b>Chào bạn!</b><br/><p>Cảm ơn vì đã đồng hành cùng chúng tôi trong suốt thời gian qua.</p><p>Thật tốt khi được làm việc chung với bạn!</p>`,
     },
-    "Gửi email tuyên dương", res.user.id, res
+    req.t("mail.logCheer"), res.user.id, res
   );
 
 const sendPay = (req, res) =>
@@ -173,7 +173,7 @@ const sendPay = (req, res) =>
       subject: "Đóng tiền học phí",
       html: `<b>Chào bạn!</b><br/><p>Sau khi kiểm tra, chúng tôi thấy bạn chưa đóng tiền học phí. Hãy đến trung tâm gần nhất để thanh toán.</p>`,
     },
-    "Gửi thông báo đóng học phí", res.user.id, res
+    req.t("mail.logPay"), res.user.id, res
   );
 
 const sendSalary = (req, res) =>
@@ -183,7 +183,7 @@ const sendSalary = (req, res) =>
       subject: "Nhận lương",
       html: `<b>Chào bạn!</b><br/><p>Bạn đã có lương. Hãy đến trung tâm gần nhất để nhận.</p>`,
     },
-    "Gửi thông báo nhận lương", res.user.id, res
+    req.t("mail.logSalary"), res.user.id, res
   );
 
 const sendPrize = (req, res) =>
@@ -193,7 +193,7 @@ const sendPrize = (req, res) =>
       subject: "Tuyên dương - Nhận thưởng",
       html: `<b>Chào bạn!</b><br/><p>Bạn đã nhận được phần thưởng của trung tâm. Hãy đến trung tâm để nhận thưởng.</p>`,
     },
-    "Gửi thông báo nhận thưởng", res.user.id, res
+    req.t("mail.logPrize"), res.user.id, res
   );
 
 const sendWarning = (req, res) =>
@@ -203,7 +203,7 @@ const sendWarning = (req, res) =>
       subject: "Yêu cầu chấn chỉnh",
       html: `<b>Chào bạn!</b><br/><p>Hình như bạn đang có dấu hiệu đi xuống trong công việc. Nếu có điều gì cần trao đổi hãy liên hệ ngay với chúng tôi.</p>`,
     },
-    "Gửi thông báo cảnh cáo", res.user.id, res
+    req.t("mail.logWarning"), res.user.id, res
   );
 
 const sendFile = (req, res) =>
@@ -213,7 +213,7 @@ const sendFile = (req, res) =>
       subject: "Thông báo đến nhận sách",
       html: `<b>Chào bạn!</b><br/><p>Tài liệu bạn yêu cầu đã có. Hãy ghé trung tâm để nhận tài liệu.</p>`,
     },
-    "Gửi thông báo nhận tài liệu", res.user.id, res
+    req.t("mail.logFile"), res.user.id, res
   );
 
 module.exports = {

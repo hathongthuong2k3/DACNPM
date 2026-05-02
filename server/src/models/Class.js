@@ -1,75 +1,78 @@
-const pool = require("../config/database");
+const prisma = require("../config/prisma");
 
-class Class {
-  // Fix N+1: gộp COUNT vào 1 query duy nhất thay vì query riêng cho từng lớp
+class ClassModel {
   async getClasses() {
-    const query = `
-      SELECT
-        c.id,
-        c.name,
-        c.address,
-        c.maxStudent,
-        c.startDate,
-        c.endDate,
-        c.schedule,
-        co.name AS courseName,
-        t.name  AS teacherName,
-        COUNT(DISTINCT sjc.idStudent) AS countStudent
-      FROM classes c
-      JOIN courses co          ON c.idCourse = co.id
-      LEFT JOIN teacherjoinclass tjc ON c.id = tjc.idClass
-      LEFT JOIN teachers t          ON tjc.idTeacher = t.id
-      LEFT JOIN studentjoinclass sjc ON c.id = sjc.idClass
-      GROUP BY c.id, c.name, c.address, c.maxStudent, c.startDate, c.endDate, c.schedule, co.name, t.name
-    `;
-    const [result] = await pool.query(query);
-    return result;
+    const classes = await prisma.class.findMany({
+      include: {
+        course: { select: { name: true } },
+        teacherJoinClass: { include: { teacher: { select: { name: true } } } },
+        _count: { select: { studentJoinClass: true } },
+      },
+    });
+    return classes.map((c) => ({
+      id: c.id,
+      name: c.name,
+      address: c.address,
+      maxStudent: c.maxStudent,
+      startDate: c.startDate,
+      endDate: c.endDate,
+      schedule: c.schedule,
+      courseName: c.course.name,
+      teacherName: c.teacherJoinClass[0]?.teacher?.name || null,
+      countStudent: c._count.studentJoinClass,
+    }));
   }
 
   async getClass(name) {
-    const query = `
-      SELECT
-        c.name,
-        c.address,
-        c.maxStudent,
-        c.startDate,
-        c.endDate,
-        c.schedule,
-        co.name AS courseName,
-        t.name  AS teacherName
-      FROM classes c
-      JOIN courses co               ON c.idCourse = co.id
-      LEFT JOIN teacherjoinclass tjc ON c.id = tjc.idClass
-      LEFT JOIN teachers t           ON tjc.idTeacher = t.id
-      WHERE c.name = ?
-    `;
-    const [result] = await pool.query(query, [name]);
-    return result;
+    const c = await prisma.class.findUnique({
+      where: { name },
+      include: {
+        course: { select: { name: true } },
+        teacherJoinClass: { include: { teacher: { select: { name: true } } } },
+      },
+    });
+    if (!c) return [];
+    return [{
+      name: c.name,
+      address: c.address,
+      maxStudent: c.maxStudent,
+      startDate: c.startDate,
+      endDate: c.endDate,
+      schedule: c.schedule,
+      courseName: c.course.name,
+      teacherName: c.teacherJoinClass[0]?.teacher?.name || null,
+    }];
   }
 
   async addClass(name, idCourse, startDate, endDate, maxStudent, address, schedule) {
-    const [existing] = await pool.query("SELECT id FROM classes WHERE name = ?", [name]);
-    if (existing.length > 0) return null;
-
-    const [result] = await pool.query(
-      `INSERT INTO classes (name, idCourse, startDate, endDate, maxStudent, address, schedule) VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [name, idCourse, new Date(startDate), new Date(endDate), maxStudent, address, schedule]
-    );
-    return result;
+    const existing = await prisma.class.findUnique({ where: { name } });
+    if (existing) return null;
+    return prisma.class.create({
+      data: { name, idCourse: Number(idCourse), startDate: new Date(startDate), endDate: new Date(endDate),
+              maxStudent: Number(maxStudent), address, schedule },
+    });
   }
 
   async updateClass(name, idCourse, startDate, endDate, maxStudent, address, schedule, oldname) {
-    const [result] = await pool.query(
-      `UPDATE classes SET name = ?, idCourse = ?, startDate = ?, endDate = ?, maxStudent = ?, address = ?, schedule = ? WHERE name = ?`,
-      [name, idCourse, new Date(startDate), new Date(endDate), maxStudent, address, schedule, oldname]
-    );
-    return result.affectedRows > 0;
+    try {
+      await prisma.class.update({
+        where: { name: oldname },
+        data: { name, idCourse: Number(idCourse), startDate: new Date(startDate), endDate: new Date(endDate),
+                maxStudent: Number(maxStudent), address, schedule, version: { increment: 1 } },
+      });
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   async removeClass(name) {
-    const [result] = await pool.query("DELETE FROM classes WHERE name = ?", [name]);
-    return result;
+    try {
+      return await prisma.class.delete({ where: { name } });
+    } catch {
+      return null;
+    }
   }
 }
 
-module.exports = new Class();
+module.exports = new ClassModel();

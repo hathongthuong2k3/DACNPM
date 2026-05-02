@@ -32,7 +32,7 @@ class ClassController {
         false
       );
       console.error("Error:", error);
-      return res.status(500).json({ check: false, msg: "Lỗi máy chủ" });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
   // async getClassess(req, res, next) {
@@ -66,7 +66,7 @@ class ClassController {
   //       false
   //     );
   //     console.error("Error:", error);
-  //     return res.status(500).json({ check: false, msg: "Lỗi máy chủ" });
+  //     return res.status(500).json({ check: false, msg: req.t('server.error') });
   //   }
   // }
   async getClass(req, res, next) {
@@ -104,7 +104,7 @@ class ClassController {
       }
     } catch (error) {
       console.error("Error:", error);
-      return res.status(500).json({ check: false, msg: "Lỗi máy chủ" });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
   async addClass(req, res, next) {
@@ -172,7 +172,7 @@ class ClassController {
         );
         return res
           .status(400)
-          .json({ check: false, msg: "Lớp học đã tồn tại" });
+          .json({ check: false, msg: req.t('class.alreadyExists') });
       }
     } catch (error) {
       const result = await Log.addLog(
@@ -182,7 +182,7 @@ class ClassController {
         false
       );
       console.error("Error:", error);
-      return res.status(500).json({ check: false, msg: "Lỗi máy chủ" });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
   async editClass(req, res, next) {
@@ -257,7 +257,7 @@ class ClassController {
           Date.now(),
           false
         );
-        return res.status(400).json({ check: false, msg: "Dữ liệu không đổi" });
+        return res.status(400).json({ check: false, msg: req.t('user.updateNoChange') });
       }
     } catch (error) {
       const result = await Log.addLog(
@@ -267,7 +267,7 @@ class ClassController {
         false
       );
       console.error("Error:", error);
-      return res.status(500).json({ check: false, msg: "Lỗi máy chủ" });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
   async removeClass(req, res, next) {
@@ -301,7 +301,7 @@ class ClassController {
         false
       );
       console.error("Error:", error);
-      return res.status(500).json({ check: false, msg: "Lỗi máy chủ" });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
 }

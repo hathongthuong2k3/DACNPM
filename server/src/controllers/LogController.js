@@ -15,7 +15,7 @@ class LogController {
       }
     } catch (error) {
       console.error('Error:', error);
-      return res.status(500).json({ check: false, error: 'Lỗi máy chủ' });
+      return res.status(500).json({ check: false, error: req.t('server.error') });
     }
   }
   async getLog(req, res, next) {
@@ -34,7 +34,7 @@ class LogController {
       }
     } catch (error) {
       console.error('Error:', error);
-      return res.status(500).json({ check: false, error: 'Lỗi máy chủ' });
+      return res.status(500).json({ check: false, error: req.t('server.error') });
     }
   }
   async addLog(req, res, next) {
@@ -51,19 +51,19 @@ class LogController {
       }
     } catch (error) {
       console.error('Error:', error);
-      return res.status(500).json({ check: false, error: 'Lỗi máy chủ' });
+      return res.status(500).json({ check: false, error: req.t('server.error') });
     }
   }
   // async editLog(req, res, next) {
   //   try {
   //     const string = req.headers.authorization;
-  //     if (!string) return res.status(403).json({ check: false, error: 'Bạn chưa đăng nhập' });
+  //     if (!string) return res.status(403).json({ check: false, error: req.t('auth.notLoggedIn') });
   //     const check = await requireApiKey(string.split(" ")[1]);
   //     if (!check || check == null) {
-  //       return res.status(403).json({ check: false, error: 'Bạn chưa đăng nhập' });
+  //       return res.status(403).json({ check: false, error: req.t('auth.notLoggedIn') });
   //     }
   //     if (check.role !== 'admin') {
-  //       return res.status(403).json({ check: false, error: 'Đây là nơi không dành cho bạn' });
+  //       return res.status(403).json({ check: false, error: req.t('auth.noPermission') });
   //     }
   //     const queryResult = await Log.addLog();
   //     if (queryResult) {
@@ -77,7 +77,7 @@ class LogController {
   //     }
   //   } catch (error) {
   //     console.error('Error:', error);
-  //     return res.status(500).json({ check: false, error: 'Lỗi máy chủ' });
+  //     return res.status(500).json({ check: false, error: req.t('server.error') });
   //   }
   // }
 }

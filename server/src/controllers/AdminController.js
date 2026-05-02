@@ -31,7 +31,7 @@ class AdminController {
         );
         return res
           .status(404)
-          .json({ check: false, msg: 'Tài khoản không tồn tại' });
+          .json({ check: false, msg: req.t('auth.accountNotFound') });
       }
     } catch (error) {
       const result = await Log.addLog(
@@ -41,7 +41,7 @@ class AdminController {
         false,
       );
       console.error('Error:', error);
-      return res.status(500).json({ check: false, msg: 'Lỗi máy chủ' });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
   async getIncome(req, res, next) {
@@ -75,7 +75,7 @@ class AdminController {
         false,
       );
       console.error('Error:', error);
-      return res.status(500).json({ check: false, msg: 'Lỗi máy chủ' });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
   async getOutcome(req, res, next) {
@@ -109,7 +109,7 @@ class AdminController {
         false,
       );
       console.error('Error:', error);
-      return res.status(500).json({ check: false, msg: 'Lỗi máy chủ' });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
   async getStat(req, res, next) {
@@ -143,7 +143,7 @@ class AdminController {
         false,
       );
       console.error('Error:', error);
-      return res.status(500).json({ check: false, msg: 'Lỗi máy chủ' });
+      return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
 }

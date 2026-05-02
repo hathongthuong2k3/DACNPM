@@ -11,8 +11,6 @@
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css"
         integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
-    <link rel="stylesheet" href="myCourses.css">
-
     <!-- jquery -->
     <script src="https://code.jquery.com/jquery-3.7.1.js"
         integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4=" crossorigin="anonymous"></script>
@@ -26,8 +24,8 @@
     <link rel="stylesheet" href="../styles/main.css" />
 </head>
 
-<body>
-    <nav class="navbar navbar-expand-lg navbar-light fixed-top" style="background-color: #fff;">
+<body class="has-public-nav">
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top navbar--white">
         <a class="navbar-brand" href="../HomePage/homePage.html"><img src="../img/image0.png" alt="SEP logo"
                 class="navigation__logo"></a>
         <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent"
@@ -62,28 +60,27 @@
 
             <form class="form-inline my-2 my-lg-0">
                 <input class="form-control mr-sm-2" type="search" placeholder="Search" aria-label="Search">
-                <button class="btn btn-outline-dark my-2 my-sm-0" type="submit"><i class="fa fa-search"
-                        aria-hidden="true" style="color:#000;"></i></button>
+                <button class="btn btn-outline-dark my-2 my-sm-0" type="submit"><i class="fa fa-search icon--dark"
+                        aria-hidden="true"></i></button>
             </form>
 
             <!-- for student and teacher -->
-            <!-- <div id="nav__user" style="margin-left: 30px; margin-right: 100px;">
-                <a href="#" style="margin-right: 10px;"><i class="fa fa-bell-o" aria-hidden="true" style="color:#000;"></i></a>
-                <a href="#" style="margin-right: 10px;"><i class="fa fa-comment-o" aria-hidden="true" style="color:#000;"></i></a>
-                <a href="#"><i class="fa fa-user-circle-o" aria-hidden="true" style="color:#000;"></i></a>
+            <!-- <div id="nav__user">
+                <a class="nav__icon-link" href="#"><i class="fa fa-bell-o icon--dark" aria-hidden="true"></i></a>
+                <a class="nav__icon-link" href="#"><i class="fa fa-comment-o icon--dark" aria-hidden="true"></i></a>
+                <a href="#"><i class="fa fa-user-circle-o icon--dark" aria-hidden="true"></i></a>
             </div> -->
-            <ul class="nav nav-pills" id="nav__user" style="margin-left: 30px; margin-right: 100px;">
+            <ul class="nav nav-pills nav__user-area" id="nav__user">
                 <li class="nav-item">
-                    <a class="nav-link" href="#"><i class="fa fa-bell-o" aria-hidden="true" style="color:#000;"></i></a>
+                    <a class="nav-link" href="#"><i class="fa fa-bell-o icon--dark" aria-hidden="true"></i></a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#"><i class="fa fa-comment-o" aria-hidden="true"
-                            style="color:#000;"></i></a>
+                    <a class="nav-link" href="#"><i class="fa fa-comment-o icon--dark" aria-hidden="true"></i></a>
                 </li>
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle" data-toggle="dropdown" href="#" role="button"
                         aria-haspopup="true" aria-expanded="false">
-                        <i class="fa fa-user-circle-o" aria-hidden="true" style="color:#000;"></i>
+                        <i class="fa fa-user-circle-o icon--dark" aria-hidden="true"></i>
                     </a>
                     <div class="dropdown-menu dropdown-menu-right">
                         <p class="dropdown-item">
@@ -100,7 +97,7 @@
             </ul>
 
             <!-- for guest  -->
-            <div id="nav__login" style="margin-left: 30px; margin-right: 100px;">
+            <div class="nav__user-area" id="nav__login">
                 <a class="btn btn-outline-secondary" href="../Loginpage/Login.html" role="button">Đăng nhập</a>
                 <a class="btn btn-outline-secondary" href="../Loginpage/Signup.html" role="button">Đăng ký</a>
             </div>
@@ -192,4 +189,4 @@
     <script src="myCourses.js"></script>
 </body>
 
-</html>
+</html>                           
