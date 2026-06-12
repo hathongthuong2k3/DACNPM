@@ -4,23 +4,23 @@
 // so all requests use same-origin paths (proxied by nginx).
 // =============================================================
 
-const API_URL = "http://localhost:3000";
+const API_URL = 'http://localhost:3000';
 
 // Google OAuth Client ID — set to your own from Google Cloud Console.
 // In production this is patched by the Dockerfile build step:
 //   sed -i 's|GOOGLE_CLIENT_ID_PLACEHOLDER|'"$GOOGLE_CLIENT_ID"'|g' config.js
-const GOOGLE_CLIENT_ID = "GOOGLE_CLIENT_ID_PLACEHOLDER";
+const GOOGLE_CLIENT_ID = 'GOOGLE_CLIENT_ID_PLACEHOLDER';
 
 // ── Auth helpers ──────────────────────────────────────────────
 
 /** Get the stored JWT token */
 function getToken() {
-  return localStorage.getItem("apitoken");
+  return localStorage.getItem('apitoken');
 }
 
 /** Build Authorization header object */
 function authHeader() {
-  return { Authorization: "Bearer " + getToken() };
+  return { Authorization: 'Bearer ' + getToken() };
 }
 
 /**
@@ -30,9 +30,9 @@ function authHeader() {
 function apiRequest(options) {
   return $.ajax({
     ...options,
-    url:     API_URL + options.url,
+    url: API_URL + options.url,
     headers: { ...authHeader(), ...(options.headers || {}) },
-    dataType: options.dataType || "JSON",
+    dataType: options.dataType || 'JSON',
   });
 }
 
@@ -46,25 +46,22 @@ function apiRequest(options) {
  * @param {function} onCredential     – callback(credentialResponse) after sign-in
  */
 function initGoogleLogin(buttonContainerId, onCredential) {
-  if (!GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID === "GOOGLE_CLIENT_ID_PLACEHOLDER") {
-    console.warn("[Google Login] GOOGLE_CLIENT_ID not set — button hidden.");
+  if (!GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID === 'GOOGLE_CLIENT_ID_PLACEHOLDER') {
+    console.warn('[Google Login] GOOGLE_CLIENT_ID not set — button hidden.');
     const el = document.getElementById(buttonContainerId);
-    if (el) el.style.display = "none";
+    if (el) el.style.display = 'none';
     return;
   }
 
   /* global google */
   google.accounts.id.initialize({
     client_id: GOOGLE_CLIENT_ID,
-    callback:  onCredential,
+    callback: onCredential,
   });
 
-  google.accounts.id.renderButton(
-    document.getElementById(buttonContainerId),
-    {
-      theme:  "outline",
-      size:   "large",
-      locale: navigator.language || "en",
-    }
-  );
+  google.accounts.id.renderButton(document.getElementById(buttonContainerId), {
+    theme: 'outline',
+    size: 'large',
+    locale: navigator.language || 'en',
+  });
 }

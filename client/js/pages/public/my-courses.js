@@ -1,14 +1,14 @@
-if (!localStorage.getItem("apitoken")) {
-  window.location.replace("../../../pages/auth/login/index.html");
-} else if (localStorage.getItem("role") === "student") {
-  var str = "";
+if (!localStorage.getItem('apitoken')) {
+  window.location.replace('../../../pages/auth/login/index.html');
+} else if (localStorage.getItem('role') === 'student') {
+  var str = '';
   $.ajax({
-    type: "get",
-    url: API_URL + "/studentjoinclasses/student",
+    type: 'get',
+    url: API_URL + '/studentjoinclasses/student',
     headers: {
-      Authorization: "Bearer " + localStorage.getItem("apitoken"),
+      Authorization: 'Bearer ' + localStorage.getItem('apitoken'),
     },
-    dataType: "JSON",
+    dataType: 'JSON',
     success: function (res) {
       $(document).ready(function () {
         loadCourses(res.data);
@@ -28,7 +28,7 @@ if (!localStorage.getItem("apitoken")) {
       </thead>
       <tbody id="mark-list">
       `;
-      res.data.forEach((el, index) => {
+      (res?.data ?? []).forEach((el, index) => {
         str +=
           `<tr>
         <th scope="row" class="course-no">` +
@@ -57,17 +57,17 @@ if (!localStorage.getItem("apitoken")) {
       str += `
       </tbody>
   </table>`;
-      $(".rate").html(str);
+      $('.rate').html(str);
     },
   });
-} else if (localStorage.getItem("role") === "teacher") {
+} else if (localStorage.getItem('role') === 'teacher') {
   $.ajax({
-    type: "get",
-    url: API_URL + "/teacherjoinclasses/teacher",
+    type: 'get',
+    url: API_URL + '/teacherjoinclasses/teacher',
     headers: {
-      Authorization: "Bearer " + localStorage.getItem("apitoken"),
+      Authorization: 'Bearer ' + localStorage.getItem('apitoken'),
     },
-    dataType: "JSON",
+    dataType: 'JSON',
     success: function (res) {
       $(document).ready(function () {
         loadCourses(res.data);
@@ -83,7 +83,7 @@ if (!localStorage.getItem("apitoken")) {
       </thead>
       <tbody id="mark-list">
       `;
-      res.data.forEach((el, index) => {
+      (res?.data ?? []).forEach((el, index) => {
         str +=
           `<tr>
         <th scope="row" class="course-no">` +
@@ -93,10 +93,10 @@ if (!localStorage.getItem("apitoken")) {
           el.className +
           `</td>
           <td class="course-name">`;
-        for (let i = 0; i < el["rating"]; i++) {
+        for (let i = 0; i < el['rating']; i++) {
           str += `<i class='bx bxs-star' style='color:#ffed00'  ></i>`;
         }
-        for (let i = el["rating"]; i < 5; i++) {
+        for (let i = el['rating']; i < 5; i++) {
           str += `<i class='bx bxs-star'></i>`;
         }
         `</td>
@@ -106,13 +106,13 @@ if (!localStorage.getItem("apitoken")) {
       str += `
       </tbody>
   </table>`;
-      $(".rate").html(str);
+      $('.rate').html(str);
     },
   });
 }
 function loadCourses(courseList) {
   courseList.forEach((element, index) => {
-    $("#course-list").append(
+    $('#course-list').append(
       `<tr>
                 <th scope="row" class="course-no">` +
         (index + 1) +
@@ -130,17 +130,17 @@ function loadCourses(courseList) {
         element.attendDate +
         `</td>
                 <td class="course-status">` +
-        (localStorage.getItem("role") === "student"
+        (localStorage.getItem('role') === 'student'
           ? element.status === 1
-            ? "Đã học"
+            ? 'Đã học'
             : element.status === 0
-            ? "Đang học"
-            : "Chưa học"
+              ? 'Đang học'
+              : 'Chưa học'
           : element.status === 1
-          ? "Đã dạy"
-          : element.status === 0
-          ? "Đang dạy"
-          : "Chưa dạy") +
+            ? 'Đã dạy'
+            : element.status === 0
+              ? 'Đang dạy'
+              : 'Chưa dạy') +
         `</td>
             </tr>`
     );
@@ -148,8 +148,8 @@ function loadCourses(courseList) {
 }
 function formatDate(date) {
   date = new Date(date);
-  const day = String(date.getDate()).padStart(2, "0");
-  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
   const year = date.getFullYear();
   return `${day}/${month}/${year}`;
 }

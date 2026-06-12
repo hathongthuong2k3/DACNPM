@@ -1,11 +1,16 @@
-const prisma = require("../config/prisma");
+const prisma = require('../config/prisma');
 
 class Staff {
   async showStaff() {
     const rows = await prisma.staff.findMany({ include: { user: { select: { email: true } } } });
     return rows.map((s) => ({
-      id: s.id, name: s.name, sex: s.sex, dateofbirth: s.dateofbirth,
-      phone: s.phone, address: s.address, email: s.user.email,
+      id: s.id,
+      name: s.name,
+      sex: s.sex,
+      dateofbirth: s.dateofbirth,
+      phone: s.phone,
+      address: s.address,
+      email: s.user.email,
     }));
   }
 
@@ -13,7 +18,14 @@ class Staff {
     try {
       await prisma.staff.update({
         where: { id: Number(id) },
-        data: { name, sex, dateofbirth: new Date(dateofbirth), phone, address, version: { increment: 1 } },
+        data: {
+          name,
+          sex,
+          dateofbirth: new Date(dateofbirth),
+          phone,
+          address,
+          version: { increment: 1 },
+        },
       });
       await prisma.user.update({ where: { id: Number(id) }, data: { email } });
       return true;
@@ -38,8 +50,12 @@ class Staff {
       },
     });
     return rows.map((r) => ({
-      id: r.idStaff, name: r.staff.name, month: r.month, year: r.year,
-      attendDate: r.attendDate, email: r.staff.user.email,
+      id: r.idStaff,
+      name: r.staff.name,
+      month: r.month,
+      year: r.year,
+      attendDate: r.attendDate,
+      email: r.staff.user.email,
     }));
   }
 
@@ -49,8 +65,13 @@ class Staff {
       include: { user: { select: { email: true } } },
     });
     return rows.map((s) => ({
-      id: s.id, name: s.name, sex: s.sex, dateofbirth: s.dateofbirth,
-      phone: s.phone, address: s.address, email: s.user.email,
+      id: s.id,
+      name: s.name,
+      sex: s.sex,
+      dateofbirth: s.dateofbirth,
+      phone: s.phone,
+      address: s.address,
+      email: s.user.email,
     }));
   }
 
@@ -95,16 +116,30 @@ class Staff {
       where: { OR: [{ paid: null }, { paidStatus: null }, { paid: 0 }] },
       include: { staff: { select: { name: true } } },
     });
-    return rows.map((r) => ({ id: r.idStaff, name: r.staff.name, month: r.month, year: r.year, paid: r.paid, paidStatus: r.paidStatus }));
+    return rows.map((r) => ({
+      id: r.idStaff,
+      name: r.staff.name,
+      month: r.month,
+      year: r.year,
+      paid: r.paid,
+      paidStatus: r.paidStatus,
+    }));
   }
 
   async showSalary() {
     const rows = await prisma.manageStaff.findMany({
       where: { paid: { not: null, gt: 0 }, paidStatus: { not: null } },
-      orderBy: [{ month: "desc" }, { year: "desc" }],
+      orderBy: [{ month: 'desc' }, { year: 'desc' }],
       include: { staff: { select: { name: true } } },
     });
-    return rows.map((r) => ({ id: r.idStaff, name: r.staff.name, month: r.month, year: r.year, paid: r.paid, paidStatus: r.paidStatus }));
+    return rows.map((r) => ({
+      id: r.idStaff,
+      name: r.staff.name,
+      month: r.month,
+      year: r.year,
+      paid: r.paid,
+      paidStatus: r.paidStatus,
+    }));
   }
 
   async updateSalary(id, month, year, paid, paidStatus) {
@@ -136,7 +171,14 @@ class Staff {
       where: { OR: [{ prize: null }, { prizeStatus: null }, { prize: 0 }] },
       include: { staff: { select: { name: true } } },
     });
-    return rows.map((r) => ({ id: r.idStaff, name: r.staff.name, month: r.month, year: r.year, prize: r.prize, prizeStatus: r.prizeStatus }));
+    return rows.map((r) => ({
+      id: r.idStaff,
+      name: r.staff.name,
+      month: r.month,
+      year: r.year,
+      prize: r.prize,
+      prizeStatus: r.prizeStatus,
+    }));
   }
 
   async showPrize() {
@@ -144,7 +186,14 @@ class Staff {
       where: { prize: { not: null, gt: 0 }, prizeStatus: { not: null } },
       include: { staff: { select: { name: true } } },
     });
-    return rows.map((r) => ({ id: r.idStaff, name: r.staff.name, month: r.month, year: r.year, prize: r.prize, prizeStatus: r.prizeStatus }));
+    return rows.map((r) => ({
+      id: r.idStaff,
+      name: r.staff.name,
+      month: r.month,
+      year: r.year,
+      prize: r.prize,
+      prizeStatus: r.prizeStatus,
+    }));
   }
 
   async updatePrize(id, month, year, prize, prizeStatus) {

@@ -77,35 +77,25 @@ class TeacherController {
     try {
       const { id, name, sex, dateofbirth, phone, address, email } = req.body;
       if (!id || id == '') {
-        return res
-          .status(400)
-          .json({ check: false, msg: 'Hãy chọn giáo viên cần chỉnh sửa' });
+        return res.status(400).json({ check: false, msg: 'Hãy chọn giáo viên cần chỉnh sửa' });
       }
       if (!name || name == '') {
         return res.status(400).json({ check: false, msg: 'Hãy nhập tên' });
       }
       if (!sex || sex == '') {
-        return res
-          .status(400)
-          .json({ check: false, msg: 'Hãy chọn giới tính' });
+        return res.status(400).json({ check: false, msg: 'Hãy chọn giới tính' });
       }
       if (!dateofbirth || dateofbirth == '') {
-        return res
-          .status(400)
-          .json({ check: false, msg: 'Hãy nhập ngày sinh' });
+        return res.status(400).json({ check: false, msg: 'Hãy nhập ngày sinh' });
       }
       if (!phone || phone == '') {
-        return res
-          .status(400)
-          .json({ check: false, msg: 'Hãy nhập số điện thoại' });
+        return res.status(400).json({ check: false, msg: 'Hãy nhập số điện thoại' });
       }
       if (!address || address == '') {
         return res.status(400).json({ check: false, msg: 'Hãy nhập địa chỉ' });
       }
       if (!email || email == '') {
-        return res
-          .status(400)
-          .json({ check: false, msg: 'Hãy nhập địa chỉ email' });
+        return res.status(400).json({ check: false, msg: 'Hãy nhập địa chỉ email' });
       }
       const queryResult = await Teacher.editTeacher(
         id,
@@ -114,7 +104,7 @@ class TeacherController {
         dateofbirth,
         phone,
         address,
-        email,
+        email
       );
       if (queryResult) {
         return res.json({
@@ -135,9 +125,7 @@ class TeacherController {
       const { id } = req.body;
 
       if (!id || id == '') {
-        return res
-          .status(400)
-          .json({ check: false, msg: 'Hãy chọn giáo viên cần xóa' });
+        return res.status(400).json({ check: false, msg: 'Hãy chọn giáo viên cần xóa' });
       }
 
       const queryResult = await Teacher.removeTeacher(id);
@@ -146,9 +134,7 @@ class TeacherController {
           check: true,
         });
       } else {
-        return res
-          .status(400)
-          .json({ check: false, msg: 'Không có giáo viên' });
+        return res.status(400).json({ check: false, msg: 'Không có giáo viên' });
       }
     } catch (error) {
       console.error('Error:', error);
@@ -162,9 +148,7 @@ class TeacherController {
       const { id } = req.params;
 
       if (!id || id == '') {
-        return res
-          .status(400)
-          .json({ check: false, msg: 'Teacher ID is required' });
+        return res.status(400).json({ check: false, msg: 'Teacher ID is required' });
       }
 
       const teacher = await Teacher.getTeacher(id);
@@ -175,9 +159,7 @@ class TeacherController {
           result: teacher,
         });
       } else {
-        return res
-          .status(400)
-          .json({ check: false, msg: 'Invalid Teacher ID' });
+        return res.status(400).json({ check: false, msg: 'Invalid Teacher ID' });
       }
     } catch (error) {
       console.log('Error:', error);

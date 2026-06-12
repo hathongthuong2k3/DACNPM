@@ -1,4 +1,4 @@
-const prisma = require("../config/prisma");
+const prisma = require('../config/prisma');
 
 class ClassModel {
   async getClasses() {
@@ -32,24 +32,33 @@ class ClassModel {
       },
     });
     if (!c) return [];
-    return [{
-      name: c.name,
-      address: c.address,
-      maxStudent: c.maxStudent,
-      startDate: c.startDate,
-      endDate: c.endDate,
-      schedule: c.schedule,
-      courseName: c.course.name,
-      teacherName: c.teacherJoinClass[0]?.teacher?.name || null,
-    }];
+    return [
+      {
+        name: c.name,
+        address: c.address,
+        maxStudent: c.maxStudent,
+        startDate: c.startDate,
+        endDate: c.endDate,
+        schedule: c.schedule,
+        courseName: c.course.name,
+        teacherName: c.teacherJoinClass[0]?.teacher?.name || null,
+      },
+    ];
   }
 
   async addClass(name, idCourse, startDate, endDate, maxStudent, address, schedule) {
     const existing = await prisma.class.findUnique({ where: { name } });
     if (existing) return null;
     return prisma.class.create({
-      data: { name, idCourse: Number(idCourse), startDate: new Date(startDate), endDate: new Date(endDate),
-              maxStudent: Number(maxStudent), address, schedule },
+      data: {
+        name,
+        idCourse: Number(idCourse),
+        startDate: new Date(startDate),
+        endDate: new Date(endDate),
+        maxStudent: Number(maxStudent),
+        address,
+        schedule,
+      },
     });
   }
 
@@ -57,8 +66,16 @@ class ClassModel {
     try {
       await prisma.class.update({
         where: { name: oldname },
-        data: { name, idCourse: Number(idCourse), startDate: new Date(startDate), endDate: new Date(endDate),
-                maxStudent: Number(maxStudent), address, schedule, version: { increment: 1 } },
+        data: {
+          name,
+          idCourse: Number(idCourse),
+          startDate: new Date(startDate),
+          endDate: new Date(endDate),
+          maxStudent: Number(maxStudent),
+          address,
+          schedule,
+          version: { increment: 1 },
+        },
       });
       return true;
     } catch {

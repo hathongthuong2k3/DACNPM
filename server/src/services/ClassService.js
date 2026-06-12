@@ -10,7 +10,7 @@
 const Class = require('../models/Class');
 const { cacheGet, cacheSet, cacheDelPattern } = require('../config/redis');
 
-const KEY_ALL    = 'class:all';
+const KEY_ALL = 'class:all';
 const KEY_DETAIL = (name) => `class:name:${name}`;
 
 class ClassService {
@@ -23,7 +23,7 @@ class ClassService {
   }
 
   async getOne(name) {
-    const key    = KEY_DETAIL(name);
+    const key = KEY_DETAIL(name);
     const cached = await cacheGet(key);
     if (cached) return cached;
     const data = await Class.getClass(name);
@@ -32,13 +32,30 @@ class ClassService {
   }
 
   async create(name, idCourse, startDate, endDate, maxStudent, address, schedule) {
-    const result = await Class.addClass(name, idCourse, startDate, endDate, maxStudent, address, schedule);
+    const result = await Class.addClass(
+      name,
+      idCourse,
+      startDate,
+      endDate,
+      maxStudent,
+      address,
+      schedule
+    );
     await cacheDelPattern('class:*');
     return result;
   }
 
   async update(name, idCourse, startDate, endDate, maxStudent, address, schedule, oldname) {
-    const result = await Class.updateClass(name, idCourse, startDate, endDate, maxStudent, address, schedule, oldname);
+    const result = await Class.updateClass(
+      name,
+      idCourse,
+      startDate,
+      endDate,
+      maxStudent,
+      address,
+      schedule,
+      oldname
+    );
     await cacheDelPattern('class:*');
     return result;
   }

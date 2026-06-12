@@ -458,3 +458,78 @@
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+
+// ── Tech Stack Showcase ───────────────────────────────────────
+// Used on homepage footer / "Built with" section
+.tech-stack {
+  padding: $space-12 $space-4;
+  background-color: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  text-align: center;
+
+  &__heading {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    margin-bottom: $space-8;
+  }
+
+  &__grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: $space-6 $space-8;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: $space-2;
+    text-decoration: none;
+    color: var(--color-text-muted);
+    transition: color $transition-fast, transform $transition-fast;
+
+    &:hover {
+      color: var(--color-primary);
+      transform: translateY(-3px);
+      text-decoration: none;
+    }
+  }
+
+  &__icon {
+    width: 40px;
+    height: 40px;
+    // Monochrome filter in light mode — blend with brand primary on hover
+    filter: grayscale(20%) opacity(0.85);
+    transition: filter $transition-fast;
+
+    .tech-stack__item:hover & {
+      filter: grayscale(0%) opacity(1) drop-shadow(0 0 6px rgba($color-primary, 0.3));
+    }
+  }
+
+  &__label {
+    font-size: $font-size-xs;
+    font-weight: $font-weight-medium;
+    white-space: nowrap;
+  }
+
+  // Dark mode: icons appear brighter
+  [data-theme='dark'] & {
+    background-color: var(--color-surface);
+    border-color: var(--color-border);
+
+    .tech-stack__icon {
+      filter: brightness(0.9) opacity(0.85);
+    }
+    .tech-stack__item:hover .tech-stack__icon {
+      filter: brightness(1.1) opacity(1);
+    }
+  }
+}

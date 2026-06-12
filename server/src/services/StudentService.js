@@ -10,7 +10,7 @@
 const Student = require('../models/Student');
 const { cacheGet, cacheSet, cacheDel, cacheDelPattern } = require('../config/redis');
 
-const KEY_ALL    = 'student:all';
+const KEY_ALL = 'student:all';
 const KEY_DETAIL = (id) => `student:id:${id}`;
 
 class StudentService {
@@ -23,7 +23,7 @@ class StudentService {
   }
 
   async getOne(id) {
-    const key    = KEY_DETAIL(id);
+    const key = KEY_DETAIL(id);
     const cached = await cacheGet(key);
     if (cached) return cached;
     const data = await Student.getStudent(id);

@@ -4,25 +4,25 @@
 
 require('dotenv').config();
 
-const express      = require('express');
-const morgan       = require('morgan');
-const cors         = require('cors');
-const path         = require('path');
+const express = require('express');
+const morgan = require('morgan');
+const cors = require('cors');
+const path = require('path');
 const cookieParser = require('cookie-parser');
-const rateLimit    = require('express-rate-limit');
-const swaggerUi    = require('swagger-ui-express');
+const rateLimit = require('express-rate-limit');
+const swaggerUi = require('swagger-ui-express');
 
-const env           = require('./src/config/env');
-const swaggerSpec   = require('./src/config/swagger');
-const i18n          = require('./src/middleware/i18n');
+const env = require('./src/config/env');
+const swaggerSpec = require('./src/config/swagger');
+const i18n = require('./src/middleware/i18n');
 
 const app = express();
 
 // ── CORS ──────────────────────────────────────────────────────
 app.use(
   cors({
-    origin:      env.corsOrigin,
-    methods:     ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
+    origin: env.corsOrigin,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
     credentials: true,
   })
 );
@@ -33,11 +33,11 @@ app.use(morgan(env.nodeEnv === 'production' ? 'combined' : 'dev'));
 // ── Rate limiting — 300 req / 15 min / IP ─────────────────────
 app.use(
   rateLimit({
-    windowMs:       15 * 60 * 1000,
-    limit:          300,
+    windowMs: 15 * 60 * 1000,
+    limit: 300,
     standardHeaders: 'draft-7',
-    legacyHeaders:  false,
-    message:        { check: false, msg: 'Too many requests, please try again later' },
+    legacyHeaders: false,
+    message: { check: false, msg: 'Too many requests, please try again later' },
   })
 );
 
@@ -56,7 +56,7 @@ app.use(
   swaggerUi.serve,
   swaggerUi.setup(swaggerSpec, {
     customSiteTitle: 'BK English Center API Docs',
-    swaggerOptions:  { persistAuthorization: true },
+    swaggerOptions: { persistAuthorization: true },
   })
 );
 

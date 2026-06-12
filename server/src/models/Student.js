@@ -1,4 +1,4 @@
-const prisma = require("../config/prisma");
+const prisma = require('../config/prisma');
 
 class Student {
   async getStudents() {
@@ -17,7 +17,14 @@ class Student {
       await prisma.user.update({ where: { id: Number(id) }, data: { email } });
       await prisma.student.update({
         where: { id: Number(id) },
-        data: { name, sex, dateofbirth: new Date(dateofbirth), phone, address, version: { increment: 1 } },
+        data: {
+          name,
+          sex,
+          dateofbirth: new Date(dateofbirth),
+          phone,
+          address,
+          version: { increment: 1 },
+        },
       });
       return true;
     } catch {

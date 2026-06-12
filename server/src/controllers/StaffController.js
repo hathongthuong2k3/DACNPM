@@ -10,16 +10,11 @@ class StaffController {
         res.user.id,
         'tính tổng nhân viên, giáo viên, học sinh',
         Date.now(),
-        true,
+        true
       );
       return res.status(200).json({ check: true, data: queryResult });
     } else {
-      const result = await Log.addLog(
-        res.user.id,
-        'xem nhân viên',
-        Date.now(),
-        false,
-      );
+      const result = await Log.addLog(res.user.id, 'xem nhân viên', Date.now(), false);
       return res.status(400).json({
         check: false,
         msg: 'không có giáo viên, học sinh, nhân viên',
@@ -29,20 +24,10 @@ class StaffController {
   async showStaff(req, res) {
     const queryResult = await Staff.showStaff();
     if (queryResult) {
-      const result = await Log.addLog(
-        res.user.id,
-        'xem nhân viên',
-        Date.now(),
-        true,
-      );
+      const result = await Log.addLog(res.user.id, 'xem nhân viên', Date.now(), true);
       return res.status(200).json({ check: true, data: queryResult });
     } else {
-      const result = await Log.addLog(
-        res.user.id,
-        'xem nhân viên',
-        Date.now(),
-        false,
-      );
+      const result = await Log.addLog(res.user.id, 'xem nhân viên', Date.now(), false);
       return res.status(400).json({ check: false, msg: 'Không có nhân viên' });
     }
   }
@@ -54,9 +39,7 @@ class StaffController {
       // return res.status(400).json({ msg: "apitoken is required" });
       // }
       if (!id || id == '') {
-        return res
-          .status(400)
-          .json({ check: false, msg: 'Hãy chọn nhân viên' });
+        return res.status(400).json({ check: false, msg: 'Hãy chọn nhân viên' });
       }
       if (!name || name == '') {
         return res.status(400).json({ check: false, msg: 'Hãy nhập tên' });
@@ -79,36 +62,24 @@ class StaffController {
           dayofbirth,
           phone,
           address,
-          email,
+          email
         );
         console.log(queryResult);
         if (queryResult) {
-          const result = await Log.addLog(
-            res.user.id,
-            'sửa thông tin nhân viên',
-            Date.now(),
-            true,
-          );
+          const result = await Log.addLog(res.user.id, 'sửa thông tin nhân viên', Date.now(), true);
           return res.status(200).json({ check: true });
         } else {
           const result = await Log.addLog(
             res.user.id,
             'sửa thông tin nhân viên',
             Date.now(),
-            false,
+            false
           );
-          return res
-            .status(400)
-            .json({ check: false, msg: 'Dữ liệu không thay đổi' });
+          return res.status(400).json({ check: false, msg: 'Dữ liệu không thay đổi' });
         }
       }
     } catch (error) {
-      const result = await Log.addLog(
-        res.user.id,
-        'sửa thông tin nhân viên',
-        Date.now(),
-        false,
-      );
+      const result = await Log.addLog(res.user.id, 'sửa thông tin nhân viên', Date.now(), false);
       console.error('Error: ', error);
       return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
@@ -125,32 +96,15 @@ class StaffController {
         //return res.status(400).json({msg: "vo day duoc"});
         const queryResult = await Staff.deleteStaff(id);
         if (queryResult) {
-          const result = await Log.addLog(
-            res.user.id,
-            'xóa nhân viên',
-            Date.now(),
-            true,
-          );
+          const result = await Log.addLog(res.user.id, 'xóa nhân viên', Date.now(), true);
           return res.status(200).json({ check: true });
         } else {
-          const result = await Log.addLog(
-            res.user.id,
-            'xóa nhân viên',
-            Date.now(),
-            false,
-          );
-          return res
-            .status(400)
-            .json({ check: false, msg: req.t('staff.notFound') });
+          const result = await Log.addLog(res.user.id, 'xóa nhân viên', Date.now(), false);
+          return res.status(400).json({ check: false, msg: req.t('staff.notFound') });
         }
       }
     } catch (error) {
-      const result = await Log.addLog(
-        res.user.id,
-        'xóa nhân viên',
-        Date.now(),
-        false,
-      );
+      const result = await Log.addLog(res.user.id, 'xóa nhân viên', Date.now(), false);
       console.error('Error: ', error);
       return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
@@ -158,23 +112,11 @@ class StaffController {
   async showTimeKeeping(req, res) {
     const queryResult = await Staff.showTimeKeeping();
     if (queryResult) {
-      const result = await Log.addLog(
-        res.user.id,
-        'xem bảng chấm công',
-        Date.now(),
-        true,
-      );
+      const result = await Log.addLog(res.user.id, 'xem bảng chấm công', Date.now(), true);
       return res.status(200).json({ check: true, data: queryResult });
     } else {
-      const result = await Log.addLog(
-        res.user.id,
-        'xem bảng chấm công',
-        Date.now(),
-        false,
-      );
-      return res
-        .status(400)
-        .json({ check: false, msg: 'không có bảng chấm công' });
+      const result = await Log.addLog(res.user.id, 'xem bảng chấm công', Date.now(), false);
+      return res.status(400).json({ check: false, msg: 'không có bảng chấm công' });
     }
   }
   async getTimeKeeping(req, res) {
@@ -185,32 +127,15 @@ class StaffController {
       } else {
         const queryResult = await Staff.showTimeKeepingById(id);
         if (queryResult) {
-          const result = await Log.addLog(
-            res.user.id,
-            'Xem bảng chấm công',
-            Date.now(),
-            true,
-          );
+          const result = await Log.addLog(res.user.id, 'Xem bảng chấm công', Date.now(), true);
           return res.status(200).json({ check: true, data: queryResult });
         } else {
-          const result = await Log.addLog(
-            res.user.id,
-            'xem bảng chấm công',
-            Date.now(),
-            false,
-          );
-          return res
-            .status(400)
-            .json({ check: false, msg: 'không có bảng chấm công' });
+          const result = await Log.addLog(res.user.id, 'xem bảng chấm công', Date.now(), false);
+          return res.status(400).json({ check: false, msg: 'không có bảng chấm công' });
         }
       }
     } catch (error) {
-      const result = await Log.addLog(
-        res.user.id,
-        'Lấy thông tin nhân viên',
-        Date.now(),
-        false,
-      );
+      const result = await Log.addLog(res.user.id, 'Lấy thông tin nhân viên', Date.now(), false);
       console.error('Error: ', error);
       return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
@@ -229,32 +154,20 @@ class StaffController {
         const queryResult = await Staff.addTimeKeeping(id);
         console.log(queryResult);
         if (queryResult) {
-          const result = await Log.addLog(
-            res.user.id,
-            'chấm công cho nhân viên',
-            Date.now(),
-            true,
-          );
+          const result = await Log.addLog(res.user.id, 'chấm công cho nhân viên', Date.now(), true);
           return res.status(200).json({ check: true, msg: 'updated' });
         } else {
           const result = await Log.addLog(
             res.user.id,
             'chấm công cho nhân viên',
             Date.now(),
-            false,
+            false
           );
-          return res
-            .status(400)
-            .json({ check: false, msg: 'du lieu van giu nguyen!' });
+          return res.status(400).json({ check: false, msg: 'du lieu van giu nguyen!' });
         }
       }
     } catch (error) {
-      const result = await Log.addLog(
-        res.user.id,
-        'chấm công cho nhân viên',
-        Date.now(),
-        false,
-      );
+      const result = await Log.addLog(res.user.id, 'chấm công cho nhân viên', Date.now(), false);
       console.error('Error: ', error);
       return res.status(500).json({ check: false, msg: 'Server error' });
     }
@@ -266,9 +179,7 @@ class StaffController {
       // return res.status(400).json({ msg: "apitoken is required" });
       // }
       if (!id || id == '') {
-        return res
-          .status(400)
-          .json({ check: false, msg: 'Hãy chọn nhân viên' });
+        return res.status(400).json({ check: false, msg: 'Hãy chọn nhân viên' });
       } else if (!month || month == '') {
         res.status(400).json({ check: false, msg: 'Hãy nhập tháng' });
       } else if (!year || year == '') {
@@ -281,35 +192,18 @@ class StaffController {
           Number(id),
           Number(month),
           Number(year),
-          Number(attendDate),
+          Number(attendDate)
         );
         if (queryResult) {
-          const result = await Log.addLog(
-            res.user.id,
-            'Thêm bảng chấm công',
-            Date.now(),
-            true,
-          );
+          const result = await Log.addLog(res.user.id, 'Thêm bảng chấm công', Date.now(), true);
           return res.status(200).json({ check: true });
         } else {
-          const result = await Log.addLog(
-            res.user.id,
-            'Thêm bảng chấm công',
-            Date.now(),
-            false,
-          );
-          return res
-            .status(400)
-            .json({ check: false, msg: req.t('user.updateNoChange') });
+          const result = await Log.addLog(res.user.id, 'Thêm bảng chấm công', Date.now(), false);
+          return res.status(400).json({ check: false, msg: req.t('user.updateNoChange') });
         }
       }
     } catch (error) {
-      const result = await Log.addLog(
-        res.user.id,
-        'Sửa bảng chấm công',
-        Date.now(),
-        false,
-      );
+      const result = await Log.addLog(res.user.id, 'Sửa bảng chấm công', Date.now(), false);
       console.error('Error: ', error);
       return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
@@ -322,9 +216,7 @@ class StaffController {
       // return res.status(400).json({ msg: "apitoken is required" });
       // }
       if (!id || id == '') {
-        return res
-          .status(400)
-          .json({ check: false, msg: 'Hãy chọn nhân viên' });
+        return res.status(400).json({ check: false, msg: 'Hãy chọn nhân viên' });
       } else if (!month || month == '') {
         return res.status(400).json({ check: false, msg: 'Hãy nhập tháng' });
       } else if (!year || year == '') {
@@ -338,7 +230,7 @@ class StaffController {
             res.user.id,
             'Thêm bảng chấm công cho nhân viên',
             Date.now(),
-            true,
+            true
           );
           return res.status(200).json({ check: true, msg: 'Thêm thành công' });
         } else {
@@ -346,11 +238,9 @@ class StaffController {
             res.user.id,
             'Thêm bảng chấm công cho nhân viên',
             Date.now(),
-            false,
+            false
           );
-          return res
-            .status(400)
-            .json({ check: false, msg: 'Bảng chấm công đã tồn tại' });
+          return res.status(400).json({ check: false, msg: 'Bảng chấm công đã tồn tại' });
         }
       }
     } catch (error) {
@@ -358,12 +248,10 @@ class StaffController {
         res.user.id,
         'Thêm bảng chấm công cho nhân viên',
         Date.now(),
-        false,
+        false
       );
       console.error('Error: ', error);
-      return res
-        .status(500)
-        .json({ check: false, msg: 'Ngày chấm công đã tồn tại' });
+      return res.status(500).json({ check: false, msg: 'Ngày chấm công đã tồn tại' });
     }
   }
   async getSalary(req, res) {
@@ -371,9 +259,7 @@ class StaffController {
     if (queryResult) {
       return res.status(200).json({ check: true, data: queryResult });
     } else {
-      return res
-        .status(400)
-        .json({ check: false, msg: 'Không có bảng lương cho nhân viên' });
+      return res.status(400).json({ check: false, msg: 'Không có bảng lương cho nhân viên' });
     }
   }
   async getPrize(req, res) {
@@ -381,31 +267,17 @@ class StaffController {
     if (queryResult) {
       return res.status(200).json({ check: true, data: queryResult });
     } else {
-      return res
-        .status(400)
-        .json({ check: false, msg: 'Không có bảng thưởng cho nhân viên' });
+      return res.status(400).json({ check: false, msg: 'Không có bảng thưởng cho nhân viên' });
     }
   }
   async showSalary(req, res) {
     const queryResult = await Staff.showSalary();
     if (queryResult) {
-      const result = await Log.addLog(
-        res.user.id,
-        'xem lương của nhân viên',
-        Date.now(),
-        false,
-      );
+      const result = await Log.addLog(res.user.id, 'xem lương của nhân viên', Date.now(), false);
       return res.status(200).json({ check: true, data: queryResult });
     } else {
-      const result = await Log.addLog(
-        res.user.id,
-        'xem lương của nhân viên',
-        Date.now(),
-        true,
-      );
-      return res
-        .status(400)
-        .json({ check: false, msg: 'Không có bảng lương cho nhân viên' });
+      const result = await Log.addLog(res.user.id, 'xem lương của nhân viên', Date.now(), true);
+      return res.status(400).json({ check: false, msg: 'Không có bảng lương cho nhân viên' });
     }
   }
   async updateSalary(req, res) {
@@ -415,9 +287,7 @@ class StaffController {
       // return res.status(400).json({ msg: "apitoken is required" });
       // }
       if (!id || id == '') {
-        return res
-          .status(400)
-          .json({ check: false, msg: 'Hãy chọn nhân viên' });
+        return res.status(400).json({ check: false, msg: 'Hãy chọn nhân viên' });
       } else if (!month || month == '') {
         return res.status(400).json({ check: false, msg: 'Hãy nhập tháng' });
       } else if (!year || year == '') {
@@ -425,57 +295,33 @@ class StaffController {
       } else if (!paid || paid == '') {
         return res.status(400).json({ check: false, msg: 'Hãy nhập lương' });
       } else if (!paidStatus || paidStatus == '') {
-        return res
-          .status(400)
-          .json({ check: false, msg: 'Hãy chọn trạng thái' });
+        return res.status(400).json({ check: false, msg: 'Hãy chọn trạng thái' });
       } else {
         //return res.status(400).json({msg: "vo day duoc"});
-        const queryResult = await Staff.updateSalary(
-          id,
-          month,
-          year,
-          paid,
-          paidStatus,
-        );
+        const queryResult = await Staff.updateSalary(id, month, year, paid, paidStatus);
         if (queryResult === 1) {
-          const result = await Log.addLog(
-            res.user.id,
-            'Sửa lương của nhân viên',
-            Date.now(),
-            true,
-          );
-          return res
-            .status(200)
-            .json({ check: true, msg: 'Chỉnh sửa thành công' });
+          const result = await Log.addLog(res.user.id, 'Sửa lương của nhân viên', Date.now(), true);
+          return res.status(200).json({ check: true, msg: 'Chỉnh sửa thành công' });
         } else if (queryResult === 0) {
           const result = await Log.addLog(
             res.user.id,
             'Sửa lương của nhân viên',
             Date.now(),
-            false,
+            false
           );
-          return res
-            .status(400)
-            .json({ check: false, msg: req.t('user.updateNoChange') });
+          return res.status(400).json({ check: false, msg: req.t('user.updateNoChange') });
         } else {
           const result = await Log.addLog(
             res.user.id,
             'Sửa lương của nhân viên',
             Date.now(),
-            false,
+            false
           );
-          return res
-            .status(400)
-            .json({ check: false, msg: 'Dữ liệu không tồn tại' });
+          return res.status(400).json({ check: false, msg: 'Dữ liệu không tồn tại' });
         }
       }
     } catch (error) {
-      const result = await Log.addLog(
-        res.user.id,
-        'Sửa lương của nhân viên',
-        Date.now(),
-        false,
-      );
+      const result = await Log.addLog(res.user.id, 'Sửa lương của nhân viên', Date.now(), false);
       console.error('Error: ', error);
       return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
@@ -484,9 +330,7 @@ class StaffController {
     try {
       const { id, month, year } = req.body;
       if (!id || id == '') {
-        return res
-          .status(400)
-          .json({ check: false, msg: 'Hãy chọn nhân viên' });
+        return res.status(400).json({ check: false, msg: 'Hãy chọn nhân viên' });
       } else if (!month || month == '') {
         return res.status(400).json({ check: false, msg: 'Hãy chọn tháng' });
       } else if (!year || year == '') {
@@ -495,32 +339,20 @@ class StaffController {
         //return res.status(400).json({msg: "vo day duoc"});
         const queryResult = await Staff.setNullSalary(id, month, year);
         if (queryResult) {
-          const result = await Log.addLog(
-            res.user.id,
-            'Xóa lương của nhân viên',
-            Date.now(),
-            true,
-          );
+          const result = await Log.addLog(res.user.id, 'Xóa lương của nhân viên', Date.now(), true);
           return res.status(200).json({ check: true, msg: 'Xóa thành công' });
         } else {
           const result = await Log.addLog(
             res.user.id,
             'Xóa lương của nhân viên',
             Date.now(),
-            false,
+            false
           );
-          return res
-            .status(400)
-            .json({ check: false, msg: 'nhan vien khong ton tai' });
+          return res.status(400).json({ check: false, msg: 'nhan vien khong ton tai' });
         }
       }
     } catch (error) {
-      const result = await Log.addLog(
-        res.user.id,
-        'Xóa lương của nhân viên',
-        Date.now(),
-        false,
-      );
+      const result = await Log.addLog(res.user.id, 'Xóa lương của nhân viên', Date.now(), false);
       console.error('Error: ', error);
       return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
@@ -529,23 +361,11 @@ class StaffController {
   async showPrize(req, res) {
     const queryResult = await Staff.showPrize();
     if (queryResult) {
-      const result = await Log.addLog(
-        res.user.id,
-        'xem lương của nhân viên',
-        Date.now(),
-        true,
-      );
+      const result = await Log.addLog(res.user.id, 'xem lương của nhân viên', Date.now(), true);
       return res.status(200).json({ check: true, data: queryResult });
     } else {
-      const result = await Log.addLog(
-        res.user.id,
-        'xem lương của nhân viên',
-        Date.now(),
-        false,
-      );
-      return res
-        .status(400)
-        .json({ check: false, msg: 'không có bảng lương nhân viên' });
+      const result = await Log.addLog(res.user.id, 'xem lương của nhân viên', Date.now(), false);
+      return res.status(400).json({ check: false, msg: 'không có bảng lương nhân viên' });
     }
   }
   async updatePrize(req, res) {
@@ -563,46 +383,26 @@ class StaffController {
       } else if (!paid || paid == '') {
         return res.status(400).json({ check: false, msg: 'paid is required' });
       } else if (!paidStatus || paidStatus == '') {
-        return res
-          .status(400)
-          .json({ check: false, msg: 'paidStatus is required' });
+        return res.status(400).json({ check: false, msg: 'paidStatus is required' });
       } else {
         //return res.status(400).json({msg: "vo day duoc"});
-        const queryResult = await Staff.updatePrize(
-          id,
-          month,
-          year,
-          paid,
-          paidStatus,
-        );
+        const queryResult = await Staff.updatePrize(id, month, year, paid, paidStatus);
         console.log(queryResult);
         if (queryResult) {
-          const result = await Log.addLog(
-            res.user.id,
-            'sửa lương của nhân viên',
-            Date.now(),
-            true,
-          );
+          const result = await Log.addLog(res.user.id, 'sửa lương của nhân viên', Date.now(), true);
           return res.status(200).json({ check: true, msg: 'updated' });
         } else {
           const result = await Log.addLog(
             res.user.id,
             'sửa lương của nhân viên',
             Date.now(),
-            false,
+            false
           );
-          return res
-            .status(400)
-            .json({ check: false, msg: 'du lieu van giu nguyen!' });
+          return res.status(400).json({ check: false, msg: 'du lieu van giu nguyen!' });
         }
       }
     } catch (error) {
-      const result = await Log.addLog(
-        res.user.id,
-        'xem lương của nhân viên',
-        Date.now(),
-        false,
-      );
+      const result = await Log.addLog(res.user.id, 'xem lương của nhân viên', Date.now(), false);
       console.error('Error: ', error);
       return res.status(500).json({ check: false, msg: 'Server error' });
     }
@@ -627,7 +427,7 @@ class StaffController {
             res.user.id,
             'xóa lương của nhân viên',
             Date.now(),
-            false,
+            false
           );
           return res.status(200).json({ check: true, msg: 'updated' });
         } else {
@@ -635,20 +435,13 @@ class StaffController {
             res.user.id,
             'xóa lương của nhân viên',
             Date.now(),
-            false,
+            false
           );
-          return res
-            .status(400)
-            .json({ check: false, msg: 'nhan vien khong ton tai' });
+          return res.status(400).json({ check: false, msg: 'nhan vien khong ton tai' });
         }
       }
     } catch (error) {
-      const result = await Log.addLog(
-        res.user.id,
-        'xóa lương của nhân viên',
-        Date.now(),
-        false,
-      );
+      const result = await Log.addLog(res.user.id, 'xóa lương của nhân viên', Date.now(), false);
       console.error('Error: ', error);
       return res.status(500).json({ check: false, msg: 'Server error' });
     }

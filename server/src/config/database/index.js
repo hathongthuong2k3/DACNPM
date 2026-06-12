@@ -3,6 +3,5 @@
 // This file is kept only to avoid import errors during transition.
 // It will be removed in the next cleanup.
 throw new Error(
-  '[DEPRECATED] src/config/database is no longer in use. ' +
-  'Use src/config/prisma.js instead.'
+  '[DEPRECATED] src/config/database is no longer in use. ' + 'Use src/config/prisma.js instead.'
 );

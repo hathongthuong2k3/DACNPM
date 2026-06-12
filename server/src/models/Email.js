@@ -1,4 +1,4 @@
-const prisma = require("../config/prisma");
+const prisma = require('../config/prisma');
 
 class EmailModel {
   async getEmails() {
@@ -16,7 +16,10 @@ class EmailModel {
 
   async updateEmail(id, email, role) {
     try {
-      const result = await prisma.email.update({ where: { id: Number(id) }, data: { email, role } });
+      const result = await prisma.email.update({
+        where: { id: Number(id) },
+        data: { email, role },
+      });
       return !!result;
     } catch {
       return false;

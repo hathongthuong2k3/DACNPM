@@ -1,4 +1,4 @@
-const prisma = require("../config/prisma");
+const prisma = require('../config/prisma');
 
 class FileModel {
   async getFiles() {
@@ -23,8 +23,14 @@ class FileModel {
   async addFile(idTeacher, idClass, fileName, filetype, fileAmount, fileStatus) {
     try {
       await prisma.teacherHasFile.create({
-        data: { idTeacher: Number(idTeacher), idClass: Number(idClass), fileName, filetype,
-                fileAmount: Number(fileAmount), fileStatus: Number(fileStatus) },
+        data: {
+          idTeacher: Number(idTeacher),
+          idClass: Number(idClass),
+          fileName,
+          filetype,
+          fileAmount: Number(fileAmount),
+          fileStatus: Number(fileStatus),
+        },
       });
       return true;
     } catch {
@@ -36,7 +42,12 @@ class FileModel {
     try {
       await prisma.teacherHasFile.update({
         where: { id: Number(id) },
-        data: { fileName, filetype, fileAmount: Number(fileAmount), fileStatus: Number(fileStatus) },
+        data: {
+          fileName,
+          filetype,
+          fileAmount: Number(fileAmount),
+          fileStatus: Number(fileStatus),
+        },
       });
       return true;
     } catch {

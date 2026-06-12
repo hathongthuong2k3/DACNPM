@@ -6,8 +6,8 @@
 
 'use strict';
 
-const Redis  = require('ioredis');
-const env    = require('./env');
+const Redis = require('ioredis');
+const env = require('./env');
 
 let client;
 
@@ -15,8 +15,8 @@ const getClient = () => {
   if (client) return client;
 
   client = new Redis(env.redisUrl, {
-    lazyConnect:         true,
-    enableOfflineQueue:  false,
+    lazyConnect: true,
+    enableOfflineQueue: false,
     maxRetriesPerRequest: 1,
     retryStrategy: (times) => {
       // Back off up to 10 s; stop retrying after 5 failures
@@ -26,7 +26,7 @@ const getClient = () => {
   });
 
   client.on('connect', () => console.log('[Redis] connected'));
-  client.on('error',   (err) => console.error('[Redis] error:', err.message));
+  client.on('error', (err) => console.error('[Redis] error:', err.message));
 
   return client;
 };
@@ -73,8 +73,8 @@ const cacheDel = async (...keys) => {
  */
 const cacheDelPattern = async (pattern) => {
   try {
-    const redis  = getClient();
-    const keys   = await redis.keys(pattern);
+    const redis = getClient();
+    const keys = await redis.keys(pattern);
     if (keys.length > 0) await redis.del(...keys);
   } catch {
     // Ignore

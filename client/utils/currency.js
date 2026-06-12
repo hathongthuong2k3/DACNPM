@@ -25,10 +25,10 @@ var BkCurrency = (function () {
     ca: { code: 'EUR', locale: 'ca-ES' },
   };
 
-  var _rates   = {};      // { USD: 0.000041, EUR: 0.000038 }  (rate per 1 VND)
-  var _lang    = 'vi';
-  var _fetched = false;   // have we successfully fetched at least once?
-  var _fetching = null;   // ongoing fetch Promise
+  var _rates = {}; // { USD: 0.000041, EUR: 0.000038 }  (rate per 1 VND)
+  var _lang = 'vi';
+  var _fetched = false; // have we successfully fetched at least once?
+  var _fetching = null; // ongoing fetch Promise
 
   // ── Fetch exchange rates from frankfurter.app ──────────────────────
   function _fetchRates() {
@@ -42,7 +42,9 @@ var BkCurrency = (function () {
 
     var url = 'https://api.frankfurter.app/latest?from=VND&to=' + targets.join(',');
     _fetching = fetch(url, { cache: 'no-store' })
-      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        return r.json();
+      })
       .then(function (data) {
         if (data && data.rates) {
           _rates = data.rates;
@@ -122,7 +124,7 @@ var BkCurrency = (function () {
 
   // ── Public: init (called on page load) ────────────────────────────
   function init() {
-    _lang = (typeof i18n !== 'undefined') ? i18n.getLang() : 'vi';
+    _lang = typeof i18n !== 'undefined' ? i18n.getLang() : 'vi';
     var cfg = LANG_CONFIG[_lang] || LANG_CONFIG['vi'];
     if (cfg.code !== 'VND') {
       return _fetchRates().then(_applyAll);

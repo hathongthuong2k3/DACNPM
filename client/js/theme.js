@@ -8,7 +8,7 @@
   'use strict';
 
   const STORAGE_KEY = 'bkec-theme';
-  const THEMES      = ['light', 'dark'];
+  const THEMES = ['light', 'dark'];
 
   // ── Apply a theme ──────────────────────────────────────────
 
@@ -20,7 +20,10 @@
     document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
       const icon = btn.querySelector('.theme-icon');
       if (icon) icon.textContent = theme === 'dark' ? '☀️' : '🌙';
-      btn.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+      btn.setAttribute(
+        'aria-label',
+        theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+      );
       btn.setAttribute('title', btn.getAttribute('aria-label'));
     });
   }

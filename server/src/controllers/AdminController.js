@@ -6,12 +6,7 @@ class AdminController {
     try {
       const queryResult = await Admin.getAdmin(res.user.id, res.user.role);
       if (queryResult) {
-        const result = await Log.addLog(
-          res.user.id,
-          'Xem thông tin tài khoản',
-          Date.now(),
-          true,
-        );
+        const result = await Log.addLog(res.user.id, 'Xem thông tin tài khoản', Date.now(), true);
         return res.json({
           check: true,
           data: {
@@ -23,23 +18,11 @@ class AdminController {
           },
         });
       } else {
-        const result = await Log.addLog(
-          res.user.id,
-          'Xem thông tin tài khoản',
-          Date.now(),
-          false,
-        );
-        return res
-          .status(404)
-          .json({ check: false, msg: req.t('auth.accountNotFound') });
+        const result = await Log.addLog(res.user.id, 'Xem thông tin tài khoản', Date.now(), false);
+        return res.status(404).json({ check: false, msg: req.t('auth.accountNotFound') });
       }
     } catch (error) {
-      const result = await Log.addLog(
-        res.user.id,
-        'Xem thông tin tài khoản',
-        Date.now(),
-        false,
-      );
+      const result = await Log.addLog(res.user.id, 'Xem thông tin tài khoản', Date.now(), false);
       console.error('Error:', error);
       return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
@@ -48,32 +31,17 @@ class AdminController {
     try {
       const queryResult = await Admin.getIncome();
       if (queryResult) {
-        const result = await Log.addLog(
-          res.user.id,
-          'Xem thu nhập',
-          Date.now(),
-          true,
-        );
+        const result = await Log.addLog(res.user.id, 'Xem thu nhập', Date.now(), true);
         return res.json({
           check: true,
           data: queryResult,
         });
       } else {
-        const result = await Log.addLog(
-          res.user.id,
-          'Xem thu nhập',
-          Date.now(),
-          false,
-        );
+        const result = await Log.addLog(res.user.id, 'Xem thu nhập', Date.now(), false);
         return res.status(404).json({ check: false, msg: 'Không có lịch sử' });
       }
     } catch (error) {
-      const result = await Log.addLog(
-        res.user.id,
-        'Xem thu nhập',
-        Date.now(),
-        false,
-      );
+      const result = await Log.addLog(res.user.id, 'Xem thu nhập', Date.now(), false);
       console.error('Error:', error);
       return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
@@ -82,32 +50,17 @@ class AdminController {
     try {
       const queryResult = await Admin.getOutcome();
       if (queryResult) {
-        const result = await Log.addLog(
-          res.user.id,
-          'Xem chi phí',
-          Date.now(),
-          true,
-        );
+        const result = await Log.addLog(res.user.id, 'Xem chi phí', Date.now(), true);
         return res.json({
           check: true,
           data: queryResult,
         });
       } else {
-        const result = await Log.addLog(
-          res.user.id,
-          'Xem chi phí',
-          Date.now(),
-          false,
-        );
+        const result = await Log.addLog(res.user.id, 'Xem chi phí', Date.now(), false);
         return res.status(404).json({ check: false, msg: 'Không có lịch sử' });
       }
     } catch (error) {
-      const result = await Log.addLog(
-        res.user.id,
-        'Xem chi phí',
-        Date.now(),
-        false,
-      );
+      const result = await Log.addLog(res.user.id, 'Xem chi phí', Date.now(), false);
       console.error('Error:', error);
       return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
@@ -116,32 +69,17 @@ class AdminController {
     try {
       const queryResult = await Admin.getStat();
       if (queryResult) {
-        const result = await Log.addLog(
-          res.user.id,
-          'Xem số lượng truy cập',
-          Date.now(),
-          true,
-        );
+        const result = await Log.addLog(res.user.id, 'Xem số lượng truy cập', Date.now(), true);
         return res.json({
           check: true,
           data: queryResult,
         });
       } else {
-        const result = await Log.addLog(
-          res.user.id,
-          'Xem số lượng truy cập',
-          Date.now(),
-          false,
-        );
+        const result = await Log.addLog(res.user.id, 'Xem số lượng truy cập', Date.now(), false);
         return res.status(404).json({ check: false, msg: 'Không có lịch sử' });
       }
     } catch (error) {
-      const result = await Log.addLog(
-        res.user.id,
-        'Xem số lượng truy cập',
-        Date.now(),
-        false,
-      );
+      const result = await Log.addLog(res.user.id, 'Xem số lượng truy cập', Date.now(), false);
       console.error('Error:', error);
       return res.status(500).json({ check: false, msg: req.t('server.error') });
     }

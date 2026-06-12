@@ -1,4 +1,4 @@
-const prisma = require("../config/prisma");
+const prisma = require('../config/prisma');
 
 class User {
   async getUser(username) {
@@ -13,10 +13,11 @@ class User {
   async getInfo(id, role) {
     const include = { user: { select: { email: true } } };
     let profile;
-    if      (role === "student") profile = await prisma.student.findUnique({ where: { id }, include });
-    else if (role === "teacher") profile = await prisma.teacher.findUnique({ where: { id }, include });
-    else if (role === "staff")   profile = await prisma.staff.findUnique({ where: { id }, include });
-    else if (role === "admin")   profile = await prisma.admin.findUnique({ where: { id }, include });
+    if (role === 'student') profile = await prisma.student.findUnique({ where: { id }, include });
+    else if (role === 'teacher')
+      profile = await prisma.teacher.findUnique({ where: { id }, include });
+    else if (role === 'staff') profile = await prisma.staff.findUnique({ where: { id }, include });
+    else if (role === 'admin') profile = await prisma.admin.findUnique({ where: { id }, include });
     else return null;
     if (!profile) return null;
     return {
@@ -55,10 +56,26 @@ class User {
     const profileData = { name, dateofbirth: new Date(dob), sex, phone, address };
 
     try {
-      if      (role === "student") await prisma.student.update({ where: { id }, data: { ...profileData, version: { increment: 1 } } });
-      else if (role === "teacher") await prisma.teacher.update({ where: { id }, data: { ...profileData, version: { increment: 1 } } });
-      else if (role === "staff")   await prisma.staff.update({ where: { id }, data: { ...profileData, version: { increment: 1 } } });
-      else if (role === "admin")   await prisma.admin.update({ where: { id }, data: { ...profileData, version: { increment: 1 } } });
+      if (role === 'student')
+        await prisma.student.update({
+          where: { id },
+          data: { ...profileData, version: { increment: 1 } },
+        });
+      else if (role === 'teacher')
+        await prisma.teacher.update({
+          where: { id },
+          data: { ...profileData, version: { increment: 1 } },
+        });
+      else if (role === 'staff')
+        await prisma.staff.update({
+          where: { id },
+          data: { ...profileData, version: { increment: 1 } },
+        });
+      else if (role === 'admin')
+        await prisma.admin.update({
+          where: { id },
+          data: { ...profileData, version: { increment: 1 } },
+        });
       else return false;
 
       await prisma.user.update({ where: { id }, data: { email } });

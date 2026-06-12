@@ -9,9 +9,7 @@ class LogController {
           data: queryResult,
         });
       } else {
-        return res
-          .status(400)
-          .json({ check: false, error: 'Không có lịch sử' });
+        return res.status(400).json({ check: false, error: 'Không có lịch sử' });
       }
     } catch (error) {
       console.error('Error:', error);
@@ -28,9 +26,7 @@ class LogController {
           data: queryResult,
         });
       } else {
-        return res
-          .status(400)
-          .json({ check: false, error: 'Không có lịch sử' });
+        return res.status(400).json({ check: false, error: 'Không có lịch sử' });
       }
     } catch (error) {
       console.error('Error:', error);
@@ -45,9 +41,7 @@ class LogController {
           check: true,
         });
       } else {
-        return res
-          .status(400)
-          .json({ check: false, error: 'Lịch sử đã tồn tại' });
+        return res.status(400).json({ check: false, error: 'Lịch sử đã tồn tại' });
       }
     } catch (error) {
       console.error('Error:', error);

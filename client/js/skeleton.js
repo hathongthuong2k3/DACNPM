@@ -60,7 +60,9 @@
 
   function show(target) {
     const el = target
-      ? (typeof target === 'string' ? document.querySelector(target) : target)
+      ? typeof target === 'string'
+        ? document.querySelector(target)
+        : target
       : document.body;
     if (!el) return;
 

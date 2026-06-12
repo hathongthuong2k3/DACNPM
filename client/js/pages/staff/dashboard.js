@@ -26,12 +26,12 @@ function loadData() {
     type: 'get',
     url: '/staffs/stat',
     success: function (res) {
-      $('#teacher-number').html(res.data.countTeacher);
-      $('#student-number').html(res.data.countStudent);
-      $('#staff-number').html(res.data.countStaff);
+      $('#teacher-number').html(res?.data?.countTeacher);
+      $('#student-number').html(res?.data?.countStudent);
+      $('#staff-number').html(res?.data?.countStaff);
     },
     error: function (jqXHR) {
-      Toast.fire({ icon: 'error', title: jqXHR.responseJSON.msg });
+      Toast.fire({ icon: 'error', title: jqXHR.responseJSON?.msg ?? 'Lỗi kết nối máy chủ' });
     },
   });
 }

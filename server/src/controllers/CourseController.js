@@ -11,10 +11,9 @@
  */
 
 const CourseService = require('../services/CourseService');
-const Log           = require('../models/Log');
+const Log = require('../models/Log');
 
-const log = (userId, action, ok) =>
-  Log.addLog(userId, action, Date.now(), ok).catch(() => {});
+const log = (userId, action, ok) => Log.addLog(userId, action, Date.now(), ok).catch(() => {});
 
 class CourseController {
   async getCourses(req, res) {
@@ -55,12 +54,30 @@ class CourseController {
   async addCourse(req, res) {
     try {
       const {
-        name, intro, img, imgintro, short, description,
-        paidStudent, prizeStudent, paidTeacher, prizeTeacher, maxAttendDate,
+        name,
+        intro,
+        img,
+        imgintro,
+        short,
+        description,
+        paidStudent,
+        prizeStudent,
+        paidTeacher,
+        prizeTeacher,
+        maxAttendDate,
       } = req.body;
       const result = await CourseService.create([
-        name, intro, img, imgintro, short, description,
-        paidStudent, prizeStudent, paidTeacher, prizeTeacher, maxAttendDate,
+        name,
+        intro,
+        img,
+        imgintro,
+        short,
+        description,
+        paidStudent,
+        prizeStudent,
+        paidTeacher,
+        prizeTeacher,
+        maxAttendDate,
       ]);
       if (!result) {
         await log(res.user.id, 'Add course', false);
@@ -77,12 +94,31 @@ class CourseController {
   async editCourse(req, res) {
     try {
       const {
-        oldname, name, intro, img, imgintro, short, description,
-        paidStudent, prizeStudent, paidTeacher, prizeTeacher, maxAttendDate,
+        oldname,
+        name,
+        intro,
+        img,
+        imgintro,
+        short,
+        description,
+        paidStudent,
+        prizeStudent,
+        paidTeacher,
+        prizeTeacher,
+        maxAttendDate,
       } = req.body;
       const result = await CourseService.update(oldname, [
-        name, intro, img, imgintro, short, description,
-        paidStudent, prizeStudent, paidTeacher, prizeTeacher, maxAttendDate,
+        name,
+        intro,
+        img,
+        imgintro,
+        short,
+        description,
+        paidStudent,
+        prizeStudent,
+        paidTeacher,
+        prizeTeacher,
+        maxAttendDate,
       ]);
       if (result === null) {
         await log(res.user.id, 'Edit course', false);

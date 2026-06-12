@@ -9,10 +9,10 @@
 
 'use strict';
 
-const Course                      = require('../models/Course');
+const Course = require('../models/Course');
 const { cacheGet, cacheSet, cacheDel, cacheDelPattern } = require('../config/redis');
 
-const KEY_ALL    = 'course:all';
+const KEY_ALL = 'course:all';
 const KEY_PUBLIC = 'course:public';
 const KEY_DETAIL = (name) => `course:name:${name}`;
 
@@ -34,7 +34,7 @@ class CourseService {
   }
 
   async getOne(name) {
-    const key    = KEY_DETAIL(name);
+    const key = KEY_DETAIL(name);
     const cached = await cacheGet(key);
     if (cached) return cached;
     const data = await Course.getCourse(name);

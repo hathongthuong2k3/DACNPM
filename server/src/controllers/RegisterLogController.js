@@ -9,9 +9,7 @@ class RegisterLogController {
           data: queryResult,
         });
       } else {
-        return res
-          .status(400)
-          .json({ check: false, error: 'Không có lịch sử đăng ký' });
+        return res.status(400).json({ check: false, error: 'Không có lịch sử đăng ký' });
       }
     } catch (error) {
       console.error('Error:', error);
@@ -28,9 +26,7 @@ class RegisterLogController {
           data: queryResult,
         });
       } else {
-        return res
-          .status(400)
-          .json({ check: false, error: 'Không có lịch sử đăng ký' });
+        return res.status(400).json({ check: false, error: 'Không có lịch sử đăng ký' });
       }
     } catch (error) {
       console.error('Error:', error);

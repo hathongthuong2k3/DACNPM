@@ -10,11 +10,11 @@
 'use strict';
 
 const path = require('path');
-const fs   = require('fs');
+const fs = require('fs');
 
 const LOCALES_DIR = path.join(__dirname, '../locales');
-const SUPPORTED   = ['en', 'vi', 'fr', 'de', 'es', 'ca', 'it'];
-const DEFAULT     = 'en';
+const SUPPORTED = ['en', 'vi', 'fr', 'de', 'es', 'ca', 'it'];
+const DEFAULT = 'en';
 
 // Load all locale files into memory at startup
 const translations = {};
@@ -54,7 +54,7 @@ const getKey = (obj, keyPath) => {
  */
 const i18nMiddleware = (req, res, next) => {
   const locale = resolveLocale(req.headers['accept-language']);
-  const dict   = translations[locale] || translations[DEFAULT];
+  const dict = translations[locale] || translations[DEFAULT];
 
   /**
    * Translate a dot-separated key with optional interpolation.

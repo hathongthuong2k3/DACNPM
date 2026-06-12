@@ -1,13 +1,13 @@
-const User = require("../models/User");
-const Log = require("../models/Log"); // Fix: thiếu import Log
-const { createApiKey } = require("../middleware/useApiKey");
-const RegisterLog = require("../models/RegisterLog");
-const { createHash, checkPassword } = require("../middleware/usePassword");
+const User = require('../models/User');
+const Log = require('../models/Log'); // Fix: thiếu import Log
+const { createApiKey } = require('../middleware/useApiKey');
+const RegisterLog = require('../models/RegisterLog');
+const { createHash, checkPassword } = require('../middleware/usePassword');
 
 // Helper validate các trường bắt buộc
 const validateRequired = (fields, res) => {
   for (const [value, msg] of fields) {
-    if (!value || value === "") {
+    if (!value || value === '') {
       res.status(400).json({ check: false, msg });
       return false;
     }
@@ -20,10 +20,16 @@ class UserController {
   async login(req, res) {
     try {
       const { username, userpassword } = req.query;
-      if (!validateRequired([
-        [username, req.t('auth.missingUsername')],
-        [userpassword, req.t('auth.missingPassword')],
-      ], res)) return;
+      if (
+        !validateRequired(
+          [
+            [username, req.t('auth.missingUsername')],
+            [userpassword, req.t('auth.missingPassword')],
+          ],
+          res
+        )
+      )
+        return;
 
       const queryResult = await User.getUser(username);
       if (!queryResult) {
@@ -41,7 +47,7 @@ class UserController {
         role: queryResult.role,
       });
     } catch (error) {
-      console.error("Login error:", error);
+      console.error('Login error:', error);
       return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
@@ -55,7 +61,7 @@ class UserController {
       }
       return res.json({ check: true, data: queryResult });
     } catch (error) {
-      console.error("GetInfo error:", error);
+      console.error('GetInfo error:', error);
       return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
@@ -65,20 +71,36 @@ class UserController {
     try {
       const { username, userpassword, name, email, dob, sex, phone, address, role } = req.body;
 
-      if (!validateRequired([
-        [username, req.t('auth.missingUsername')],
-        [userpassword, req.t('auth.missingPassword')],
-        [name, req.t('user.missingName')],
-        [email, req.t('user.missingEmail')],
-        [dob, req.t('user.missingDob')],
-        [sex, req.t('user.missingSex')],
-        [phone, req.t('user.missingPhone')],
-        [address, req.t('user.missingAddress')],
-        [role, req.t('user.missingRole')],
-      ], res)) return;
+      if (
+        !validateRequired(
+          [
+            [username, req.t('auth.missingUsername')],
+            [userpassword, req.t('auth.missingPassword')],
+            [name, req.t('user.missingName')],
+            [email, req.t('user.missingEmail')],
+            [dob, req.t('user.missingDob')],
+            [sex, req.t('user.missingSex')],
+            [phone, req.t('user.missingPhone')],
+            [address, req.t('user.missingAddress')],
+            [role, req.t('user.missingRole')],
+          ],
+          res
+        )
+      )
+        return;
 
       const password = await createHash(userpassword);
-      const queryResult = await User.addUser(username, password, name, email, dob, sex, phone, address, role);
+      const queryResult = await User.addUser(
+        username,
+        password,
+        name,
+        email,
+        dob,
+        sex,
+        phone,
+        address,
+        role
+      );
 
       if (!queryResult) {
         return res.status(400).json({ check: false, msg: req.t('auth.accountExists') });
@@ -87,7 +109,7 @@ class UserController {
       await RegisterLog.addRegisterLog(email, Date.now(), username);
       return res.json({ check: true });
     } catch (error) {
-      console.error("AddAccount error:", error);
+      console.error('AddAccount error:', error);
       return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }
@@ -97,30 +119,43 @@ class UserController {
     try {
       const { name, email, dob, sex, phone, address } = req.body;
 
-      if (!validateRequired([
-        [name, req.t('user.missingName')],
-        [email, req.t('user.missingEmail')],
-        [dob, req.t('user.missingDob')],
-        [sex, req.t('user.missingSex')],
-        [phone, req.t('user.missingPhone')],
-        [address, req.t('user.missingAddress')],
-      ], res)) return;
+      if (
+        !validateRequired(
+          [
+            [name, req.t('user.missingName')],
+            [email, req.t('user.missingEmail')],
+            [dob, req.t('user.missingDob')],
+            [sex, req.t('user.missingSex')],
+            [phone, req.t('user.missingPhone')],
+            [address, req.t('user.missingAddress')],
+          ],
+          res
+        )
+      )
+        return;
 
       // Fix: res.id.role → res.user.role
       const queryResult = await User.updateUser(
-        res.user.id, name, email, dob, sex, phone, address, res.user.role
+        res.user.id,
+        name,
+        email,
+        dob,
+        sex,
+        phone,
+        address,
+        res.user.role
       );
 
       if (queryResult) {
-        await Log.addLog(res.user.id, "Chỉnh sửa tài khoản", Date.now(), true);
+        await Log.addLog(res.user.id, 'Chỉnh sửa tài khoản', Date.now(), true);
         return res.json({ check: true, msg: req.t('user.updateSuccess') });
       } else {
-        await Log.addLog(res.user.id, "Chỉnh sửa tài khoản", Date.now(), false);
+        await Log.addLog(res.user.id, 'Chỉnh sửa tài khoản', Date.now(), false);
         return res.status(400).json({ check: false, msg: req.t('user.updateNoChange') });
       }
     } catch (error) {
-      await Log.addLog(res.user?.id, "Chỉnh sửa tài khoản", Date.now(), false).catch(() => {});
-      console.error("ChangeAccount error:", error);
+      await Log.addLog(res.user?.id, 'Chỉnh sửa tài khoản', Date.now(), false).catch(() => {});
+      console.error('ChangeAccount error:', error);
       return res.status(500).json({ check: false, msg: req.t('server.error') });
     }
   }

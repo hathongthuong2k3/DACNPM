@@ -1,4 +1,4 @@
-const prisma = require("../config/prisma");
+const prisma = require('../config/prisma');
 
 function shapeTJC(r, withDates = false) {
   const base = {
@@ -17,7 +17,7 @@ function shapeTJC(r, withDates = false) {
   };
   if (withDates) {
     base.startDate = r.class?.startDate;
-    base.endDate   = r.class?.endDate;
+    base.endDate = r.class?.endDate;
   }
   return base;
 }
@@ -26,7 +26,9 @@ const FULL_INCLUDE = {
   teacher: { select: { name: true } },
   class: {
     select: {
-      name: true, startDate: true, endDate: true,
+      name: true,
+      startDate: true,
+      endDate: true,
       course: { select: { paidTeacher: true, prizeTeacher: true, maxAttendDate: true } },
     },
   },
@@ -47,7 +49,9 @@ class TeacherJoinClass {
   }
 
   async addTeacherJoinClass(idTeacher, idClass) {
-    const existing = await prisma.teacherJoinClass.findMany({ where: { idClass: Number(idClass) } });
+    const existing = await prisma.teacherJoinClass.findMany({
+      where: { idClass: Number(idClass) },
+    });
     const classData = await prisma.class.findUnique({
       where: { id: Number(idClass) },
       include: { course: { select: { maxAttendDate: true } } },
@@ -58,17 +62,29 @@ class TeacherJoinClass {
       if (first.status === 1 || first.status === 0) return null;
     }
     return prisma.teacherJoinClass.create({
-      data: { idTeacher: Number(idTeacher), idClass: Number(idClass), attendDate: 0, status: -1, rating: 0, paidStatus: 0 },
+      data: {
+        idTeacher: Number(idTeacher),
+        idClass: Number(idClass),
+        attendDate: 0,
+        status: -1,
+        rating: 0,
+        paidStatus: 0,
+      },
     });
   }
 
   async editTeacherJoinClass(idTeacher, idClass, attendDate, rating, paidStatus, prizeStatus, id) {
     return prisma.teacherJoinClass.update({
       where: { id: Number(id) },
-      data: { idTeacher: Number(idTeacher), idClass: Number(idClass), attendDate: Number(attendDate),
-              rating: Number(rating), paidStatus: paidStatus !== undefined ? Number(paidStatus) : undefined,
-              prizeStatus: prizeStatus !== undefined ? Number(prizeStatus) : undefined,
-              version: { increment: 1 } },
+      data: {
+        idTeacher: Number(idTeacher),
+        idClass: Number(idClass),
+        attendDate: Number(attendDate),
+        rating: Number(rating),
+        paidStatus: paidStatus !== undefined ? Number(paidStatus) : undefined,
+        prizeStatus: prizeStatus !== undefined ? Number(prizeStatus) : undefined,
+        version: { increment: 1 },
+      },
     });
   }
 
@@ -88,12 +104,18 @@ class TeacherJoinClass {
   }
 
   async getNullRating() {
-    const rows = await prisma.teacherJoinClass.findMany({ where: { rating: 0 }, include: FULL_INCLUDE });
+    const rows = await prisma.teacherJoinClass.findMany({
+      where: { rating: 0 },
+      include: FULL_INCLUDE,
+    });
     return rows.map((r) => shapeTJC(r));
   }
 
   async getNullSalary() {
-    const rows = await prisma.teacherJoinClass.findMany({ where: { paidStatus: null }, include: FULL_INCLUDE });
+    const rows = await prisma.teacherJoinClass.findMany({
+      where: { paidStatus: null },
+      include: FULL_INCLUDE,
+    });
     return rows.map((r) => shapeTJC(r));
   }
 
@@ -102,7 +124,13 @@ class TeacherJoinClass {
       where: { prizeStatus: null },
       include: { teacher: { select: { name: true } }, class: { select: { name: true } } },
     });
-    return rows.map((r) => ({ id: r.id, idClass: r.idClass, name: r.teacher.name, prizeStatus: r.prizeStatus, className: r.class.name }));
+    return rows.map((r) => ({
+      id: r.id,
+      idClass: r.idClass,
+      name: r.teacher.name,
+      prizeStatus: r.prizeStatus,
+      className: r.class.name,
+    }));
   }
 
   async getSalary() {
@@ -119,7 +147,10 @@ class TeacherJoinClass {
   }
 
   async getPrize() {
-    const rows = await prisma.teacherJoinClass.findMany({ where: { prizeStatus: { not: null } }, include: FULL_INCLUDE });
+    const rows = await prisma.teacherJoinClass.findMany({
+      where: { prizeStatus: { not: null } },
+      include: FULL_INCLUDE,
+    });
     return rows.map((r) => shapeTJC(r));
   }
 
@@ -130,7 +161,9 @@ class TeacherJoinClass {
         data: { paidStatus: Number(paidStatus) },
       });
       return result.count > 0;
-    } catch { return false; }
+    } catch {
+      return false;
+    }
   }
 
   async createPrize(prizeStatus, id, idClass) {
@@ -140,7 +173,9 @@ class TeacherJoinClass {
         data: { prizeStatus: Number(prizeStatus) },
       });
       return result.count > 0;
-    } catch { return false; }
+    } catch {
+      return false;
+    }
   }
 
   async updateDate(attendDate, status, id, idClass) {
@@ -161,48 +196,77 @@ class TeacherJoinClass {
         data: { attendDate: attend, status: Number(status), version: { increment: 1 } },
       });
       return !!result;
-    } catch { return false; }
+    } catch {
+      return false;
+    }
   }
 
   async updateRating(rating, id) {
     try {
-      const result = await prisma.teacherJoinClass.update({ where: { id: Number(id) }, data: { rating: Number(rating), version: { increment: 1 } } });
+      const result = await prisma.teacherJoinClass.update({
+        where: { id: Number(id) },
+        data: { rating: Number(rating), version: { increment: 1 } },
+      });
       return !!result;
-    } catch { return false; }
+    } catch {
+      return false;
+    }
   }
 
   async updateSalary(paidStatus, id) {
     try {
-      const result = await prisma.teacherJoinClass.update({ where: { id: Number(id) }, data: { paidStatus: Number(paidStatus) } });
+      const result = await prisma.teacherJoinClass.update({
+        where: { id: Number(id) },
+        data: { paidStatus: Number(paidStatus) },
+      });
       return !!result;
-    } catch { return false; }
+    } catch {
+      return false;
+    }
   }
 
   async updatePrize(prizeStatus, id) {
     try {
-      const result = await prisma.teacherJoinClass.update({ where: { id: Number(id) }, data: { prizeStatus: Number(prizeStatus) } });
+      const result = await prisma.teacherJoinClass.update({
+        where: { id: Number(id) },
+        data: { prizeStatus: Number(prizeStatus) },
+      });
       return !!result;
-    } catch { return false; }
+    } catch {
+      return false;
+    }
   }
 
   async deleteSalary(id) {
     try {
-      const result = await prisma.teacherJoinClass.update({ where: { id: Number(id) }, data: { paidStatus: null } });
+      const result = await prisma.teacherJoinClass.update({
+        where: { id: Number(id) },
+        data: { paidStatus: null },
+      });
       return !!result;
-    } catch { return false; }
+    } catch {
+      return false;
+    }
   }
 
   async deletePrize(id) {
     try {
-      const result = await prisma.teacherJoinClass.update({ where: { id: Number(id) }, data: { prizeStatus: null } });
+      const result = await prisma.teacherJoinClass.update({
+        where: { id: Number(id) },
+        data: { prizeStatus: null },
+      });
       return !!result;
-    } catch { return false; }
+    } catch {
+      return false;
+    }
   }
 
   async deleteTeacherJoinClass(id) {
     try {
       return await prisma.teacherJoinClass.delete({ where: { id: Number(id) } });
-    } catch { return null; }
+    } catch {
+      return null;
+    }
   }
 }
 

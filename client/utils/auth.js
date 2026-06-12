@@ -6,21 +6,36 @@
 
 /** Danh sách các trang yêu cầu đăng nhập */
 const PROTECTED_PAGES = new Set([
-  'Adminpage.html', 'Attendstaffpage.html', 'Attendstupage.html',
-  'Attendteapage.html', 'Fileteapage.html', 'Infostaffpage.html',
-  'Infoteapage.html', 'Infostupage.html', 'manageCoursePage.html',
-  'Markstupage.html', 'Paystaffpage.html', 'Payteapage.html',
-  'Paystupage.html', 'Rateteapage.html', 'Staffpage.html',
-  'Stataccesspage.html', 'Statfinancialpage.html', 'Statclasspage.html',
-  'MyCourses.html', 'myCourses.html', 'myPage.html', 'MyPage.html',
+  'Adminpage.html',
+  'Attendstaffpage.html',
+  'Attendstupage.html',
+  'Attendteapage.html',
+  'Fileteapage.html',
+  'Infostaffpage.html',
+  'Infoteapage.html',
+  'Infostupage.html',
+  'manageCoursePage.html',
+  'Markstupage.html',
+  'Paystaffpage.html',
+  'Payteapage.html',
+  'Paystupage.html',
+  'Rateteapage.html',
+  'Staffpage.html',
+  'Stataccesspage.html',
+  'Statfinancialpage.html',
+  'Statclasspage.html',
+  'MyCourses.html',
+  'myCourses.html',
+  'myPage.html',
+  'MyPage.html',
 ]);
 
 /** Trang đích sau khi đăng nhập theo role */
 const ROLE_HOME = {
   student: '../MyCourses/myCourses.html',
   teacher: '../MyCourses/myCourses.html',
-  staff:   '../Staffpage/Staffpage.html',
-  admin:   '../Adminpage/Adminpage.html',
+  staff: '../Staffpage/Staffpage.html',
+  admin: '../Adminpage/Adminpage.html',
 };
 
 /**
@@ -52,7 +67,7 @@ function guardCurrentPage() {
  */
 function redirectIfLoggedIn() {
   const token = localStorage.getItem('apitoken');
-  const role  = localStorage.getItem('role');
+  const role = localStorage.getItem('role');
   if (token && role && ROLE_HOME[role]) {
     window.location.replace(ROLE_HOME[role]);
   }

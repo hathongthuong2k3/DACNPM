@@ -12,6 +12,10 @@
     "db:studio":   "prisma studio",
     "lint":        "prettier --check 'src/**/*.{js,json}' 'routes/**/*.js' 'index.js'",
     "lint:fix":    "prettier --write 'src/**/*.{js,json}' 'routes/**/*.js' 'index.js'",
+    "eslint":      "eslint src/ routes/ index.js",
+    "eslint:fix":  "eslint src/ routes/ index.js --fix",
+    "format":      "prettier --write 'src/**/*.js' 'routes/**/*.js' 'index.js'",
+    "format:check":"prettier --check 'src/**/*.js' 'routes/**/*.js' 'index.js'",
     "test":        "echo \"Error: no test specified\" && exit 1"
   },
   "prisma": {

@@ -1,10 +1,10 @@
-const prisma = require("../config/prisma");
+const prisma = require('../config/prisma');
 
 class Log {
   async getLogs() {
     const rows = await prisma.log.findMany({
       take: 100,
-      orderBy: { id: "desc" },
+      orderBy: { id: 'desc' },
       include: { user: { select: { username: true, role: true } } },
     });
     return rows.map((l) => ({

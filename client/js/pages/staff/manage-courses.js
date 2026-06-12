@@ -5,46 +5,46 @@ $(document).ready(function () {
 });
 function loadData() {
   $.ajax({
-    type: "get",
-    url: API_URL + "/courses",
+    type: 'get',
+    url: API_URL + '/courses',
     headers: {
-      Authorization: "Bearer " + localStorage.getItem("apitoken"),
+      Authorization: 'Bearer ' + localStorage.getItem('apitoken'),
     },
-    dataType: "JSON",
+    dataType: 'JSON',
     success: function (res) {
       courseData = res.data;
-      res.data.forEach((el, index) => {
+      (res?.data ?? []).forEach((el, index) => {
         str +=
           `<tr
         class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
         <td class="px-6 py-4">
             ` +
-          el["name"] +
-          `
-        </td>
-        <td class="px-6 py-4">
-        `  +
-          BkCurrency.format(el["paidStudent"]) +
-          `
-        </td>
-        <td class="px-6 py-4">
-        `  +
-          BkCurrency.format(el["prizeStudent"]) +
-          `
-        </td>
-        <td class="px-6 py-4">
-        `  +
-          BkCurrency.format(el["paidTeacher"]) +
-          `
-        </td>
-        <td class="px-6 py-4">
-        `  +
-          BkCurrency.format(el["prizeTeacher"]) +
+          el['name'] +
           `
         </td>
         <td class="px-6 py-4">
         ` +
-          el["maxAttendDate"] +
+          BkCurrency.format(el['paidStudent']) +
+          `
+        </td>
+        <td class="px-6 py-4">
+        ` +
+          BkCurrency.format(el['prizeStudent']) +
+          `
+        </td>
+        <td class="px-6 py-4">
+        ` +
+          BkCurrency.format(el['paidTeacher']) +
+          `
+        </td>
+        <td class="px-6 py-4">
+        ` +
+          BkCurrency.format(el['prizeTeacher']) +
+          `
+        </td>
+        <td class="px-6 py-4">
+        ` +
+          el['maxAttendDate'] +
           ` buổi
         </td>
         <td class="px-6 py-4 flex justify-center">
@@ -59,7 +59,9 @@ function loadData() {
     </svg>
                 <div id="detail" role="tooltip"
                     class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium text-white transition-opacity duration-300 bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700">
-                    ` + i18n.t('action.detail') + `
+                    ` +
+          i18n.t('action.detail') +
+          `
                     <div class="tooltip-arrow" data-popper-arrow></div>
             </button>
             <button type="button" data-id=` +
@@ -76,7 +78,9 @@ function loadData() {
                 </svg>
                 <div id="update" role="tooltip"
                     class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium text-white transition-opacity duration-300 bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700">
-                    ` + i18n.t('action.edit') + `
+                    ` +
+          i18n.t('action.edit') +
+          `
                     <div class="tooltip-arrow" data-popper-arrow></div>
             </button>
             <button type="button" data-tooltip-target="delete"
@@ -92,26 +96,28 @@ function loadData() {
                 </svg>
                 <div id="delete" role="tooltip"
                     class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium text-white transition-opacity duration-300 bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700">
-                    ` + i18n.t('action.delete') + `
+                    ` +
+          i18n.t('action.delete') +
+          `
                     <div class="tooltip-arrow" data-popper-arrow></div>
             </button>
         </td>
         </tr>`;
       });
-      $("#course").html(str);
+      $('#course').html(str);
       loadEditData();
       loadDetailData();
       deleteData();
     },
   });
-  var str = "";
+  var str = '';
 }
 function loadDetailData() {
-  $(".detailBtn").click(function (e) {
+  $('.detailBtn').click(function (e) {
     e.preventDefault();
-    var id = $(this).attr("data-id");
-    $("#nameCourse").html(courseData[id].name);
-    let str = "";
+    var id = $(this).attr('data-id');
+    $('#nameCourse').html(courseData[id].name);
+    let str = '';
     str +=
       `<tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
       <td class="px-6 py-4">
@@ -140,21 +146,24 @@ function loadDetailData() {
       `
       </td>
   </tr>`;
-    $("#detail1").html(str);
+    $('#detail1').html(str);
   });
 }
 function loadAddData() {
-  $(".addModal").click(function (e) {
+  $('.addModal').click(function (e) {
     e.preventDefault();
-    $(".addModal").addClass("hidden");
-    var str = "";
-    str += `
+    $('.addModal').addClass('hidden');
+    var str = '';
+    str +=
+      `
             <div class="mb-5 gap-4 p-6 bg-white border border-gray-200 rounded-lg shadow dark:bg-gray-800 dark:border-gray-700">
             <form id="addForm">
                 <div class="grid gap-6 mb-6 md:grid-cols-4">
                     <div>
                         <label for="courseName"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.class_name') + `</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` +
+      i18n.t('label.class_name') +
+      `</label>
                         <input type="text" id="courseName"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                             placeholder="IELTS"
@@ -162,42 +171,54 @@ function loadAddData() {
                     </div>
                     <div>
                         <label for="imgintro"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.intro_img') + `</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` +
+      i18n.t('label.intro_img') +
+      `</label>
                         <input type="text" id="imgintro"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                             placeholder="...." required>
                     </div>
                     <div>
                         <label for="short"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.short_desc') + `</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` +
+      i18n.t('label.short_desc') +
+      `</label>
                         <input type="text" id="short"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                             placeholder="...." required>
                     </div>
                     <div>
                         <label for="img"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.desc_img') + `</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` +
+      i18n.t('label.desc_img') +
+      `</label>
                         <input type="text" id="img"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                             placeholder="...." required>
                     </div>
                     <div>
                         <label for="intro"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.intro') + `</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` +
+      i18n.t('label.intro') +
+      `</label>
                         <input type="text" id="intro"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                             placeholder="...." required>
                     </div>
                     <div>
                         <label for="description"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.description') + `</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` +
+      i18n.t('label.description') +
+      `</label>
                         <input type="text" id="description"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                             placeholder="...." required>
                     </div>
                     <div>
                         <label for="fee"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.tuition') + `</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` +
+      i18n.t('label.tuition') +
+      `</label>
                         <input type="text" id="fee"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                             placeholder="1000000"
@@ -205,14 +226,18 @@ function loadAddData() {
                     </div>
                     <div>
                         <label for="prizeStudent"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.scholarship') + `</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` +
+      i18n.t('label.scholarship') +
+      `</label>
                         <input type="text" id="prizeStudent"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                             placeholder="1000000" required>
                     </div>
                     <div>
                         <label for="salary"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.salary') + `</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` +
+      i18n.t('label.salary') +
+      `</label>
                         <input type="text" id="salary"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                             placeholder="1000000"
@@ -220,14 +245,18 @@ function loadAddData() {
                     </div>
                     <div>
                         <label for="prizeTeacher"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.bonus') + `</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` +
+      i18n.t('label.bonus') +
+      `</label>
                         <input type="text" id="prizeTeacher"
                             class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                             placeholder="1000000" required>
                     </div>
                     <div>
                         <label for="time"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.duration') + `</label>
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` +
+      i18n.t('label.duration') +
+      `</label>
                         <input type="number" id="time"
                             class="disabled bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" ${i18n.t('placeholder.duration')} required>
                     </div>
@@ -239,14 +268,18 @@ function loadAddData() {
                     class="closeBtn inline-flex items-center justify-center p-0.5 mb-2 mr-2 overflow-hidden text-sm font-medium text-gray-900 rounded-lg group bg-gradient-to-br from-pink-500 to-orange-400 group-hover:from-pink-500 group-hover:to-orange-400 hover:text-white dark:text-white focus:ring-4 focus:outline-none focus:ring-pink-200 dark:focus:ring-pink-800">
                     <span
                         class="w-full px-5 py-2.5 transition-all ease-in duration-75 bg-white dark:bg-gray-900 rounded-md group-hover:bg-opacity-0">
-                        ` + i18n.t('action.cancel') + `
+                        ` +
+      i18n.t('action.cancel') +
+      `
                     </span>
                 </button>
                 <button form="addForm" type="submit"
                     class="submitAddBtn inline-flex items-center justify-center p-0.5 mb-2 mr-2 overflow-hidden text-sm font-medium text-gray-900 rounded-lg group bg-gradient-to-br from-teal-300 to-lime-300 group-hover:from-teal-300 group-hover:to-lime-300 dark:text-white dark:hover:text-gray-900 focus:ring-4 focus:outline-none focus:ring-lime-200 dark:focus:ring-lime-800 hover:text-white">
                     <span
                         class="w-full px-5 py-2.5 transition-all ease-in duration-75 bg-white dark:bg-gray-900 rounded-md group-hover:bg-opacity-0">
-                        ` + i18n.t('action.add') + `
+                        ` +
+      i18n.t('action.add') +
+      `
                     </span>
                 </button>
             </div>
@@ -254,39 +287,39 @@ function loadAddData() {
         </div>
         </div>
         `;
-    $("#addModal").html(str);
-    $("#addModal").removeClass("invisible opacity-0");
-    $("#addModal").addClass("opacity-100");
-    $("#editModal").addClass("invisible opacity-0");
-    $("#editModal").removeClass("opacity-100");
+    $('#addModal').html(str);
+    $('#addModal').removeClass('invisible opacity-0');
+    $('#addModal').addClass('opacity-100');
+    $('#editModal').addClass('invisible opacity-0');
+    $('#editModal').removeClass('opacity-100');
     setTimeout(function () {
-      $("#editModal").html("");
+      $('#editModal').html('');
     }, 200);
-    $(".closeBtn").click(function (e) {
-      $("#addModal").removeClass("opacity-100");
-      $("#addModal").addClass("invisible opacity-0");
+    $('.closeBtn').click(function (e) {
+      $('#addModal').removeClass('opacity-100');
+      $('#addModal').addClass('invisible opacity-0');
       setTimeout(function () {
-        $(".addModal").removeClass("hidden");
-        $("#addModal").html("");
+        $('.addModal').removeClass('hidden');
+        $('#addModal').html('');
       }, 200);
     });
     addData();
   });
 }
 function addData() {
-  $(".submitAddBtn").click(function (e) {
+  $('.submitAddBtn').click(function (e) {
     e.preventDefault();
-    var courseName = $("#courseName").val();
-    var intro = $("#intro").val();
-    var imgintro = $("#imgintro").val();
-    var img = $("#img").val();
-    var short = $("#short").val();
-    var description = $("#description").val();
-    var fee = $("#fee").val();
-    var salary = $("#salary").val();
-    var prizeStudent = $("#prizeStudent").val();
-    var prizeTeacher = $("#prizeTeacher").val();
-    var time = $("#time").val();
+    var courseName = $('#courseName').val();
+    var intro = $('#intro').val();
+    var imgintro = $('#imgintro').val();
+    var img = $('#img').val();
+    var short = $('#short').val();
+    var description = $('#description').val();
+    var fee = $('#fee').val();
+    var salary = $('#salary').val();
+    var prizeStudent = $('#prizeStudent').val();
+    var prizeTeacher = $('#prizeTeacher').val();
+    var time = $('#time').val();
     if (
       !courseName ||
       !fee ||
@@ -301,16 +334,16 @@ function addData() {
       !time
     ) {
       Toast.fire({
-        icon: "error",
+        icon: 'error',
         title: i18n.t('toast.fill_all'),
       });
       return;
     }
     $.ajax({
-      type: "post",
-      url: API_URL + "/courses/course",
+      type: 'post',
+      url: API_URL + '/courses/course',
       headers: {
-        Authorization: "Bearer " + localStorage.getItem("apitoken"),
+        Authorization: 'Bearer ' + localStorage.getItem('apitoken'),
       },
       data: {
         name: courseName,
@@ -325,35 +358,35 @@ function addData() {
         prizeTeacher: Number(prizeTeacher),
         maxAttendDate: Number(time),
       },
-      dataType: "JSON",
+      dataType: 'JSON',
       success: function (res) {
         Toast.fire({
-          icon: "success",
+          icon: 'success',
           title: i18n.t('toast.add_course_ok'),
         }).then(() => {
-          $("#addModal").removeClass("opacity-100");
-          $("#addModal").addClass("invisible opacity-0");
+          $('#addModal').removeClass('opacity-100');
+          $('#addModal').addClass('invisible opacity-0');
           setTimeout(function () {
-            $(".addModal").removeClass("hidden");
-            $("#addModal").html("");
+            $('.addModal').removeClass('hidden');
+            $('#addModal').html('');
           }, 200);
           loadData();
         });
       },
       error: function (jqXHR, textStatus, errorThrown) {
         Toast.fire({
-          icon: "error",
-          title: jqXHR.responseJSON.msg,
+          icon: 'error',
+          title: jqXHR.responseJSON?.msg ?? 'Lỗi kết nối máy chủ',
         });
       },
     });
   });
 }
 function loadEditData() {
-  $(".editBtn").click(function (e) {
+  $('.editBtn').click(function (e) {
     e.preventDefault();
-    var id = $(this).attr("data-id");
-    var str = "";
+    var id = $(this).attr('data-id');
+    var str = '';
     str +=
       `
       <div class="mb-5 gap-4 p-6 bg-white border border-gray-200 rounded-lg shadow dark:bg-gray-800 dark:border-gray-700">
@@ -361,7 +394,9 @@ function loadEditData() {
           <div class="grid gap-6 mb-6 md:grid-cols-4">
               <div>
                   <label for="courseName"
-                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.class_name') + `</label>
+                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` +
+      i18n.t('label.class_name') +
+      `</label>
                   <input type="text" id="courseName"
                       class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="` +
       courseData[id].name +
@@ -373,7 +408,9 @@ function loadEditData() {
               </div>
               <div>
                   <label for="imgintro"
-                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.intro_img') + `</label>
+                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` +
+      i18n.t('label.intro_img') +
+      `</label>
                   <input type="text" id="imgintro"
                       class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="` +
       courseData[id].imgintro +
@@ -382,7 +419,9 @@ function loadEditData() {
               </div>
               <div>
                   <label for="short"
-                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.short_desc') + `</label>
+                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` +
+      i18n.t('label.short_desc') +
+      `</label>
                   <input type="text" id="short"
                       class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="` +
       courseData[id].short +
@@ -391,7 +430,9 @@ function loadEditData() {
               </div>
               <div>
                   <label for="img"
-                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.desc_img') + `</label>
+                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` +
+      i18n.t('label.desc_img') +
+      `</label>
                   <input type="text" id="img"
                       class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="` +
       courseData[id].img +
@@ -400,7 +441,9 @@ function loadEditData() {
               </div>
               <div>
                   <label for="intro"
-                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.intro') + `</label>
+                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` +
+      i18n.t('label.intro') +
+      `</label>
                   <input type="text" id="intro"
                       class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="` +
       courseData[id].intro +
@@ -409,7 +452,9 @@ function loadEditData() {
               </div>
               <div>
                   <label for="description"
-                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.description') + `</label>
+                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` +
+      i18n.t('label.description') +
+      `</label>
                   <textarea id="description"
                       class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="` +
       courseData[id].description +
@@ -418,7 +463,9 @@ function loadEditData() {
               </div>
               <div>
                   <label for="fee"
-                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.tuition') + `</label>
+                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` +
+      i18n.t('label.tuition') +
+      `</label>
                   <input type="text" id="fee"
                       class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="` +
       courseData[id].paidStudent +
@@ -428,7 +475,9 @@ function loadEditData() {
               </div>
               <div>
                   <label for="prizeStudent"
-                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.scholarship') + `</label>
+                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` +
+      i18n.t('label.scholarship') +
+      `</label>
                   <input type="text" id="prizeStudent"
                       class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="` +
       courseData[id].prizeStudent +
@@ -437,7 +486,9 @@ function loadEditData() {
               </div>
               <div>
                   <label for="salary"
-                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.salary') + `</label>
+                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` +
+      i18n.t('label.salary') +
+      `</label>
                   <input type="text" id="salary"
                       class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="` +
       courseData[id].paidTeacher +
@@ -447,7 +498,9 @@ function loadEditData() {
               </div>
               <div>
                   <label for="prizeTeacher"
-                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.bonus') + `</label>
+                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` +
+      i18n.t('label.bonus') +
+      `</label>
                   <input type="text" id="prizeTeacher"
                       class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="` +
       courseData[id].prizeTeacher +
@@ -456,7 +509,9 @@ function loadEditData() {
               </div>
               <div>
                   <label for="time"
-                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` + i18n.t('label.duration') + `</label>
+                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">` +
+      i18n.t('label.duration') +
+      `</label>
                   <input type="number" id="time"
                       class="disabled bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="` +
       courseData[id].maxAttendDate +
@@ -470,14 +525,18 @@ function loadEditData() {
               class="closeBtn inline-flex items-center justify-center p-0.5 mb-2 mr-2 overflow-hidden text-sm font-medium text-gray-900 rounded-lg group bg-gradient-to-br from-pink-500 to-orange-400 group-hover:from-pink-500 group-hover:to-orange-400 hover:text-white dark:text-white focus:ring-4 focus:outline-none focus:ring-pink-200 dark:focus:ring-pink-800">
               <span
                   class="w-full px-5 py-2.5 transition-all ease-in duration-75 bg-white dark:bg-gray-900 rounded-md group-hover:bg-opacity-0">
-                  ` + i18n.t('action.cancel') + `
+                  ` +
+      i18n.t('action.cancel') +
+      `
               </span>
           </button>
           <button form="addForm" type="submit"
               class="submitEditBtn inline-flex items-center justify-center p-0.5 mb-2 mr-2 overflow-hidden text-sm font-medium text-gray-900 rounded-lg group bg-gradient-to-br from-teal-300 to-lime-300 group-hover:from-teal-300 group-hover:to-lime-300 dark:text-white dark:hover:text-gray-900 focus:ring-4 focus:outline-none focus:ring-lime-200 dark:focus:ring-lime-800 hover:text-white">
               <span
                   class="w-full px-5 py-2.5 transition-all ease-in duration-75 bg-white dark:bg-gray-900 rounded-md group-hover:bg-opacity-0">
-                  ` + i18n.t('action.change') + `
+                  ` +
+      i18n.t('action.change') +
+      `
               </span>
           </button>
       </div>
@@ -485,40 +544,40 @@ function loadEditData() {
   </div>
   </div>
         `;
-    $("#editModal").html(str);
-    $("#editModal").removeClass("invisible opacity-0");
-    $("#editModal").addClass("opacity-100");
-    $("#addModal").addClass("invisible opacity-0");
-    $("#addModal").removeClass("opacity-100");
+    $('#editModal').html(str);
+    $('#editModal').removeClass('invisible opacity-0');
+    $('#editModal').addClass('opacity-100');
+    $('#addModal').addClass('invisible opacity-0');
+    $('#addModal').removeClass('opacity-100');
     setTimeout(function () {
-      $("#addModal").html("");
+      $('#addModal').html('');
     }, 200);
-    $(".closeBtn").click(function (e) {
-      $("#editModal").removeClass("opacity-100");
-      $("#editModal").addClass("invisible opacity-0");
+    $('.closeBtn').click(function (e) {
+      $('#editModal').removeClass('opacity-100');
+      $('#editModal').addClass('invisible opacity-0');
       setTimeout(function () {
-        $(".addModal").removeClass("hidden");
-        $("#editModal").html("");
+        $('.addModal').removeClass('hidden');
+        $('#editModal').html('');
       }, 200);
     });
     editData(id);
   });
 }
 function editData(id) {
-  $(".submitEditBtn").click(function (e) {
+  $('.submitEditBtn').click(function (e) {
     e.preventDefault();
-    var oldName = $("#courseName").attr("data-value");
-    var courseName = $("#courseName").val();
-    var intro = $("#intro").val();
-    var imgintro = $("#imgintro").val();
-    var img = $("#img").val();
-    var short = $("#short").val();
-    var description = $("#description").val();
-    var fee = $("#fee").val();
-    var salary = $("#salary").val();
-    var prizeStudent = $("#prizeStudent").val();
-    var prizeTeacher = $("#prizeTeacher").val();
-    var time = $("#time").val();
+    var oldName = $('#courseName').attr('data-value');
+    var courseName = $('#courseName').val();
+    var intro = $('#intro').val();
+    var imgintro = $('#imgintro').val();
+    var img = $('#img').val();
+    var short = $('#short').val();
+    var description = $('#description').val();
+    var fee = $('#fee').val();
+    var salary = $('#salary').val();
+    var prizeStudent = $('#prizeStudent').val();
+    var prizeTeacher = $('#prizeTeacher').val();
+    var time = $('#time').val();
     if (
       !courseName ||
       !fee ||
@@ -533,26 +592,26 @@ function editData(id) {
       !time
     ) {
       Toast.fire({
-        icon: "error",
+        icon: 'error',
         title: i18n.t('toast.fill_all'),
       });
       return;
     }
     Swal.fire({
       title: i18n.t('confirm.title'),
-      text: i18n.t('confirm.editing', {name: courseData[id]["name"]}),
-      icon: "warning",
+      text: i18n.t('confirm.editing', { name: courseData[id]['name'] }),
+      icon: 'warning',
       showCancelButton: true,
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#d33",
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
       confirmButtonText: i18n.t('action.confirm'),
     }).then((result) => {
       if (result.isConfirmed) {
         $.ajax({
-          type: "patch",
-          url: API_URL + "/courses/course",
+          type: 'patch',
+          url: API_URL + '/courses/course',
           headers: {
-            Authorization: "Bearer " + localStorage.getItem("apitoken"),
+            Authorization: 'Bearer ' + localStorage.getItem('apitoken'),
           },
           data: {
             oldname: oldName,
@@ -568,25 +627,25 @@ function editData(id) {
             prizeTeacher: Number(prizeTeacher),
             maxAttendDate: Number(time),
           },
-          dataType: "JSON",
+          dataType: 'JSON',
           success: function (res) {
             Toast.fire({
-              icon: "success",
+              icon: 'success',
               title: i18n.t('toast.edit_course_ok'),
             }).then(() => {
-              $("#editModal").removeClass("opacity-100");
-              $("#editModal").addClass("invisible opacity-0");
+              $('#editModal').removeClass('opacity-100');
+              $('#editModal').addClass('invisible opacity-0');
               setTimeout(function () {
-                $(".addModal").removeClass("hidden");
-                $("#editModal").html("");
+                $('.addModal').removeClass('hidden');
+                $('#editModal').html('');
               }, 200);
               loadData();
             });
           },
           error: function (jqXHR, textStatus, errorThrown) {
             Toast.fire({
-              icon: "error",
-              title: jqXHR.responseJSON.msg,
+              icon: 'error',
+              title: jqXHR.responseJSON?.msg ?? 'Lỗi kết nối máy chủ',
             });
           },
         });
@@ -596,37 +655,35 @@ function editData(id) {
 }
 function formatDate(date) {
   date = new Date(date);
-  const day = String(date.getDate()).padStart(2, "0");
-  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
   const year = date.getFullYear();
   return `${day}/${month}/${year}`;
 }
 function deleteData() {
-  $(".deleteBtn").click(function (e) {
+  $('.deleteBtn').click(function (e) {
     e.preventDefault();
-    var id = $(this).attr("data-id");
+    var id = $(this).attr('data-id');
     Swal.fire({
       title: i18n.t('confirm.title'),
-      text: i18n.t('confirm.deleting', {name: courseData[id]["name"]}),
-      icon: "warning",
+      text: i18n.t('confirm.deleting', { name: courseData[id]['name'] }),
+      icon: 'warning',
       showCancelButton: true,
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#d33",
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
       confirmButtonText: i18n.t('action.confirm'),
     }).then((result) => {
       if (result.isConfirmed) {
         $.ajax({
-          type: "delete",
-          url:
-            API_URL + "/courses/course?name=" +
-            courseData[id]["name"],
+          type: 'delete',
+          url: API_URL + '/courses/course?name=' + courseData[id]['name'],
           headers: {
-            Authorization: "Bearer " + localStorage.getItem("apitoken"),
+            Authorization: 'Bearer ' + localStorage.getItem('apitoken'),
           },
-          dataType: "JSON",
+          dataType: 'JSON',
           success: function (res) {
             Toast.fire({
-              icon: "success",
+              icon: 'success',
               title: i18n.t('toast.delete_course_ok'),
             }).then(() => {
               loadData();
@@ -634,8 +691,8 @@ function deleteData() {
           },
           error: function (jqXHR, textStatus, errorThrown) {
             Toast.fire({
-              icon: "error",
-              title: jqXHR.responseJSON.msg,
+              icon: 'error',
+              title: jqXHR.responseJSON?.msg ?? 'Lỗi kết nối máy chủ',
             });
           },
         });
